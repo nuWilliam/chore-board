@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family chore board</title>
+<meta name="claude:search" content="A touch-screen household chore board for a kitchen display such as a smart refrigerator. Two adults share rotating sets of daily and weekly jobs and can trade a job when one asks and the other accepts. Each child has a separate section of large picture tiles tied to daily routines, with a rotating adult helper. A chore chart, family task rota or cleaning schedule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: header, then the two adults side by side in compact lists, then one
+   section per child with large picture tiles, then the jobs the children share.
+   The children's sections sit lowest on the screen, nearest to small hands. */
+:root {
+  --bg: #e9eff2;
+  --surface: #ffffff;
+  --sunken: #f3f6f8;
+  --ink: #14232c;
+  --muted: #55666f;
+  --line: #d3dce1;
+  --accent: #1c5d99;
+  --on-color: #ffffff;
+  --p-a1: #1c5d99;    --p-a1-t: #e2edf7;
+  --p-a2: #8a3a86;    --p-a2-t: #f4e6f3;
+  --p-k1: #c8540f;    --p-k1-t: #fdebdc;
+  --p-k2: #17805a;    --p-k2-t: #def3ea;
+  --p-both: #3d4f5c;  --p-both-t: #e3e9ed;
+  --warn: #9a5b00;    --warn-t: #fff1d6;
+  --font-display: "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Nunito Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a20; --surface: #18262e; --sunken: #121f26; --ink: #e9f0f3; --muted: #9fb0b9;
+    --line: #2c3d47; --accent: #7db6ea; --on-color: #0f1a20;
+    --p-a1: #7db6ea;   --p-a1-t: #1b3348;
+    --p-a2: #dc9ad8;   --p-a2-t: #3a2339;
+    --p-k1: #f5a161;   --p-k1-t: #41291a;
+    --p-k2: #6fd1a8;   --p-k2-t: #173a2d;
+    --p-both: #b4c4ce; --p-both-t: #24343d;
+    --warn: #f0c063;   --warn-t: #3b2f14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a20; --surface: #18262e; --sunken: #121f26; --ink: #e9f0f3; --muted: #9fb0b9;
+  --line: #2c3d47; --accent: #7db6ea; --on-color: #0f1a20;
+  --p-a1: #7db6ea;   --p-a1-t: #1b3348;
+  --p-a2: #dc9ad8;   --p-a2-t: #3a2339;
+  --p-k1: #f5a161;   --p-k1-t: #41291a;
+  --p-k2: #6fd1a8;   --p-k2-t: #173a2d;
+  --p-both: #b4c4ce; --p-both-t: #24343d;
+  --warn: #f0c063;   --warn-t: #3b2f14;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+@media (min-width: 900px) { html { font-size: 19px; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.3;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+
+.who-a1 { --c: var(--p-a1); --ct: var(--p-a1-t); }
+.who-a2 { --c: var(--p-a2); --ct: var(--p-a2-t); }
+.who-k1 { --c: var(--p-k1); --ct: var(--p-k1-t); }
+.who-k2 { --c: var(--p-k2); --ct: var(--p-k2-t); }
+.who-both { --c: var(--p-both); --ct: var(--p-both-t); }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 18px 16px 28px; }
+.pair { display: grid; grid-template-columns: 1fr; grid-gap: 14px; margin-bottom: 14px; }
+@media (min-width: 720px) { .pair { grid-template-columns: 1fr 1fr; } }
+.card { background: var(--surface); border-radius: 18px; border-top: 7px solid var(--c); padding: 14px; min-width: 0; }
+.avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--c); color: var(--on-color); font-family: var(--font-display); font-size: 1.3rem; display: flex; align-items: center; justify-content: center; flex: none; }
+.avatar.long { font-size: 0.9rem; }
+
+/* Header */
+.top { display: grid; grid-template-columns: 1fr auto; grid-gap: 8px 16px; align-items: end; margin-bottom: 14px; }
+.top h1 { font-size: 2rem; line-height: 1.1; }
+.top .date { color: var(--muted); font-weight: 600; margin-top: 2px; }
+.turns { margin: 0; text-align: right; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.turns b { color: var(--ink); }
+.trouble { margin: 16px; padding: 12px 14px; border-radius: 12px; background: #fff1d6; background: var(--warn-t); color: #9a5b00; color: var(--warn); font-weight: 600; overflow-wrap: anywhere; }
+.loading { color: var(--muted); font-weight: 600; }
+.notice { background: var(--warn-t); color: var(--warn); border-radius: 12px; padding: 10px 14px; font-weight: 600; margin-bottom: 14px; }
+
+/* Adults */
+.head { display: grid; grid-template-columns: auto 1fr; grid-gap: 12px; align-items: center; }
+.head h2 { font-size: 1.4rem; line-height: 1.15; }
+.head .sub { color: var(--c); font-weight: 700; font-size: 0.9rem; overflow-wrap: anywhere; }
+.group-title { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 2px 5px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.group-title span:last-child { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.job { display: grid; grid-template-columns: auto 1fr; grid-gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 6px 9px; margin: 0 0 5px; text-align: left; background: var(--sunken); border: 0; border-radius: 11px; }
+.job .box { width: 28px; height: 28px; border-radius: 8px; border: 2.5px solid var(--c); background: var(--surface); display: flex; align-items: center; justify-content: center; }
+.job .box svg { width: 18px; height: 18px; opacity: 0; }
+.job .text { overflow-wrap: anywhere; font-weight: 600; font-size: 0.92rem; }
+.job .tag { display: block; font-size: 0.72rem; font-weight: 700; color: var(--c); }
+.job[aria-pressed="true"] .box { background: var(--c); }
+.job[aria-pressed="true"] .box svg { opacity: 1; }
+.job[aria-pressed="true"] .text { color: var(--muted); text-decoration: line-through; }
+.job:disabled, .tile:disabled { opacity: 0.55; }
+.empty { color: var(--muted); padding: 6px 2px; font-size: 0.9rem; }
+.card .btn.trade { width: 100%; margin-top: 8px; }
+
+/* Trades waiting for an answer, and trades agreed */
+.offer { background: var(--surface); border-left: 7px solid var(--c); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+.offer h3 { font-size: 1.1rem; }
+.offer p { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.offer .actions { display: grid; grid-template-columns: 1fr; grid-gap: 8px; margin-top: 10px; }
+@media (min-width: 720px) { .offer .actions { grid-template-columns: repeat(3, auto); justify-content: start; } }
+
+/* Children */
+.kidcard { background: var(--ct); border-top-color: var(--c); }
+.kidcard .head h2 { font-size: 1.6rem; }
+.kidcard .head .sub { color: var(--ink); font-weight: 600; }
+.kidcard .group-title { color: var(--ink); opacity: 0.75; }
+.faces { display: flex; }
+.faces .avatar + .avatar { margin-left: 6px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 9px; }
+@media (min-width: 900px) { .tiles.three { grid-template-columns: 1fr 1fr 1fr; } }
+.tile { position: relative; min-height: 132px; padding: 8px 8px 10px; border-radius: 16px; border: 3px solid var(--c); background: var(--surface); text-align: center; display: flex; flex-direction: column; min-width: 0; }
+.tile .when { min-height: 24px; padding: 0 30px 0 2px; text-align: left; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c); }
+.tile .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tile .star { position: absolute; top: 5px; right: 7px; width: 26px; height: 26px; opacity: 0.22; }
+.tile .star path { fill: var(--c); }
+.tile .pic { font-size: 2.2rem; line-height: 1.1; }
+.tile .text { font-family: var(--font-display); font-weight: 500; font-size: 1rem; line-height: 1.2; margin-top: 4px; overflow-wrap: anywhere; }
+.tile .note { font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.tile[aria-pressed="true"] { background: var(--c); color: var(--on-color); }
+.tile[aria-pressed="true"] .when, .tile[aria-pressed="true"] .note { color: var(--on-color); }
+.tile[aria-pressed="true"] .star { opacity: 1; }
+.tile[aria-pressed="true"] .star path { fill: var(--on-color); }
+@media (prefers-reduced-motion: no-preference) {
+  .tile[aria-pressed="true"] .star { animation: pop .35s ease; }
+  @keyframes pop { 0% { transform: scale(.3) rotate(-40deg); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
+}
+.tile.asking { border-style: dashed; }
+.tile .wait { margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--c); color: var(--on-color); font-size: 0.72rem; font-weight: 700; }
+.okbar { display: grid; grid-template-columns: 1fr auto; grid-gap: 10px; align-items: center; margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--surface); font-weight: 700; }
+.okbar .btn { background: var(--c); border-color: var(--c); color: var(--on-color); }
+.together { margin-bottom: 14px; }
+
+/* House rules and footer */
+.rules { background: var(--surface); border-radius: 14px; padding: 12px 16px; }
+.rules h3 { font-size: 0.75rem; font-family: var(--font-body); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.rules ul { margin: 6px 0 0; padding-left: 1.2em; font-weight: 600; font-size: 0.92rem; }
+.rules li { margin-top: 2px; overflow-wrap: anywhere; }
+.foot { display: grid; grid-template-columns: 1fr auto; grid-gap: 12px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 0.9rem; }
+.btn { min-height: 48px; padding: 8px 18px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-weight: 700; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-color); }
+.btn.small { min-height: 44px; padding: 6px 12px; }
+.btn:disabled { opacity: 0.5; }
+
+/* Dialogs */
+.overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8, 16, 22, 0.55); overflow-y: auto; padding: 16px; z-index: 10; }
+.sheet { max-width: 780px; margin: 0 auto; background: var(--surface); border-radius: 20px; padding: 20px; }
+.sheet h2 { font-size: 1.6rem; }
+.sheet h3 { font-size: 1.1rem; margin: 22px 0 8px; }
+.sheet p.hint { color: var(--muted); margin: 4px 0 10px; font-size: 0.9rem; max-width: 65ch; }
+.fields { display: grid; grid-template-columns: 1fr; grid-gap: 10px 14px; }
+@media (min-width: 560px) { .fields { grid-template-columns: 1fr 1fr; } }
+.field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+.field input, .field select, .row input, .row select { width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--sunken); }
+.person { display: grid; grid-template-columns: 1fr 5.5rem; grid-gap: 8px; min-width: 0; }
+.row { display: grid; grid-template-columns: 1fr auto; grid-gap: 8px; margin-bottom: 8px; }
+.row.kid { grid-template-columns: 4.2rem 1fr auto; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.row.kid .extra { grid-column: 1 / 4; display: grid; grid-template-columns: 1fr; grid-gap: 8px; }
+@media (min-width: 560px) { .row.kid .extra.two { grid-template-columns: 12rem 1fr; } }
+.swaps { display: grid; grid-template-columns: 1fr; grid-gap: 10px; margin-top: 10px; }
+@media (min-width: 560px) { .swaps { grid-template-columns: 1fr 1fr; } }
+.preview { background: var(--sunken); border-radius: 10px; padding: 10px 12px; font-weight: 600; margin-top: 10px; }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 10px; margin-top: 24px; position: sticky; bottom: 0; background: var(--surface); padding: 12px 0 4px; }
+.sheet-actions.one { grid-template-columns: 1fr; }
+.gate-what { font-weight: 700; margin: 8px 0 0; }
+.gate-list { margin: 6px 0 0; padding-left: 1.2em; font-weight: 600; }
+.answers { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-gap: 10px; }
+.answers .btn { min-height: 76px; font-family: var(--font-display); font-size: 1.6rem; }
+.pick { display: block; width: 100%; min-height: 48px; padding: 8px 12px; margin-bottom: 6px; text-align: left; border-radius: 11px; border: 2.5px solid var(--line); background: var(--sunken); font-weight: 600; overflow-wrap: anywhere; }
+.pick[aria-pressed="true"] { border-color: var(--c); background: var(--ct); }
+
+.toast { position: fixed; left: 16px; right: 16px; bottom: 20px; margin: 0 auto; max-width: 520px; background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; font-weight: 600; text-align: center; z-index: 20; }
+</style>
+</head>
+<body>
+<div id="trouble" class="trouble" hidden></div>
+<div id="app" class="page"><p class="loading">Loading the chore board…</p></div>
+<div id="trade-root"></div>
+<div id="settings-root"></div>
+<div id="gate-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+// If the board can't start on this screen, say why in words someone can read out.
+window.onerror = function (message, source, line) {
+  var box = document.getElementById('trouble');
+  box.hidden = false;
+  box.appendChild(document.createTextNode('The chore board hit a problem on this screen: ' + message + ' (line ' + line + '). Browser: ' + navigator.userAgent));
+  box.appendChild(document.createElement('br'));
+};
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- The household ----------
+
+  var ADULTS = ['a1', 'a2'];
+  var PEOPLE = [
+    { id: 'a1', label: 'First adult' },
+    { id: 'a2', label: 'Second adult' },
+    { id: 'k1', label: 'First child' },
+    { id: 'k2', label: 'Second child' }
+  ];
+  // Every chore belongs to one group. Adult groups are the two rotating job sets.
+  var GROUPS = {
+    k1d: { kind: 'kid', period: 'day' },
+    k1w: { kind: 'kid', period: 'week' },
+    k2d: { kind: 'kid', period: 'day' },
+    k2w: { kind: 'kid', period: 'week' },
+    Td: { kind: 'kid', period: 'day' },
+    Tw: { kind: 'kid', period: 'week' },
+    Ad: { kind: 'adult', period: 'day' },
+    Aw: { kind: 'adult', period: 'week' },
+    Bd: { kind: 'adult', period: 'day' },
+    Bw: { kind: 'adult', period: 'week' },
+    R: { kind: 'rule' }
+  };
+  var ROUTINES = ['Morning', 'Before dinner', 'After dinner', 'Before bed'];
+  var EVERY = { '1d': 'every day', '1w': 'every week', '2w': 'every two weeks' };
+  var PERIOD_WORD = { day: 'today', week: 'this week' };
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  var DEFAULT_CONFIG = {
+    v: 2,
+    names: { a1: 'Xochitl', a2: 'William', k1: 'Luka', k2: 'Logan' },
+    badges: { a1: 'X', a2: 'W', k1: 'LXS', k2: 'LSS' },
+    sets: { A: 'Kitchen, floors and front of the house', B: 'Bathrooms, bedrooms, laundry and back of the house' },
+    helperEvery: '2w',
+    setFlip: 0,
+    helperFlip: 0,
+    kidsNeedOk: true,
+    chores: [
+      { id: 'lk1', g: 'k1d', pic: '👕', t: 'Dirty clothes in the hamper', when: 'Morning', note: '' },
+      { id: 'lk2', g: 'k1d', pic: '🍴', t: 'Napkins and silverware on the table', when: 'Before dinner', note: 'No sharp knives' },
+      { id: 'lk3', g: 'k1d', pic: '🐶', t: 'Scoop the dog’s food', when: 'Before dinner', note: 'Grown-up there. Step back while she eats.' },
+      { id: 'lk4', g: 'k1w', pic: '🗑️', t: 'Carry small trash bags to the big bin', when: '', note: 'With a grown-up' },
+      { id: 'lk5', g: 'k1w', pic: '🧺', t: 'Push laundry into the washer', when: '', note: 'No detergent' },
+      { id: 'lk6', g: 'k1w', pic: '🧹', t: 'Vacuum one small spot', when: '', note: 'Handheld vacuum' },
+      { id: 'lk7', g: 'k1w', pic: '🛒', t: 'Put away light groceries', when: '', note: 'Unbreakable things only' },
+
+      { id: 'lg1', g: 'k2d', pic: '🌙', t: 'Pajamas away', when: 'Morning', note: '' },
+      { id: 'lg2', g: 'k2d', pic: '🍽️', t: 'Carry my plate to the counter', when: 'After dinner', note: '' },
+      { id: 'lg3', g: 'k2d', pic: '📚', t: 'Books back on the shelf', when: 'Before bed', note: '' },
+      { id: 'lg4', g: 'k2w', pic: '🧦', t: 'Match the socks', when: '', note: '' },
+      { id: 'lg5', g: 'k2w', pic: '🧽', t: 'Wipe the table and low cabinets', when: '', note: 'Damp cloth, water only' },
+      { id: 'lg6', g: 'k2w', pic: '✨', t: 'Dust the low shelves', when: '', note: '' },
+      { id: 'lg7', g: 'k2w', pic: '🌱', t: 'Water the indoor plants', when: '', note: 'Small cup' },
+
+      { id: 'tg1', g: 'Td', pic: '🎵', t: 'Five-minute toy pickup to music', when: '', note: '' },
+      { id: 'tg2', g: 'Tw', pic: '🛏️', t: 'Pull up blankets and carry pillows', when: '', note: 'Sunday, after the sheets are changed' },
+
+      { id: 'ad1', g: 'Ad', t: 'Cook dinner' },
+      { id: 'ad2', g: 'Ad', t: 'Wipe counters, stove and table' },
+      { id: 'ad3', g: 'Ad', t: 'Feed the dog and refill her water' },
+      { id: 'ad4', g: 'Ad', t: 'Empty the kitchen trash' },
+      { id: 'aw1', g: 'Aw', t: 'Groceries and the week’s meal plan' },
+      { id: 'aw2', g: 'Aw', t: 'Vacuum and mop the kitchen, living areas and hallways' },
+      { id: 'aw3', g: 'Aw', t: 'Clear out the fridge and wipe the appliances' },
+      { id: 'aw4', g: 'Aw', t: 'Dust the living areas' },
+      { id: 'aw5', g: 'Aw', t: 'Front yard: tidy, weed and water' },
+      { id: 'aw6', g: 'Aw', t: 'Sweep the front courtyard and entry' },
+      { id: 'aw7', g: 'Aw', t: 'Trash and recycling bins to the curb' },
+
+      { id: 'bd1', g: 'Bd', t: 'Dishes: load, run and empty the dishwasher' },
+      { id: 'bd2', g: 'Bd', t: 'Walk the dog' },
+      { id: 'bd3', g: 'Bd', t: 'One load of laundry: wash, dry, fold, put away' },
+      { id: 'bd4', g: 'Bd', t: 'Pick up after the dog in the backyard' },
+      { id: 'bw1', g: 'Bw', t: 'Clean both bathrooms: toilets, showers, sinks, floors' },
+      { id: 'bw2', g: 'Bw', t: 'Change the sheets on every bed (Sunday)' },
+      { id: 'bw3', g: 'Bw', t: 'Vacuum all four bedrooms' },
+      { id: 'bw4', g: 'Bw', t: 'Laundry room: wipe the machines, clear the lint, sweep' },
+      { id: 'bw5', g: 'Bw', t: 'Backyard: tidy, weed and water' },
+      { id: 'bw6', g: 'Bw', t: 'Sweep the back patio and wipe the furniture' },
+      { id: 'bw7', g: 'Bw', t: 'Wash the dog’s bowls and bedding' },
+
+      { id: 'ru1', g: 'R', t: 'Grown-ups handle cleaning chemicals, sharp things, the stove and the pool area.' },
+      { id: 'ru2', g: 'R', t: 'The boys stay away from the dog while she eats.' }
+    ]
+  };
+
+  // ---------- Small helpers ----------
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function merge(target, patch) {
+    Object.keys(patch).forEach(function (k) {
+      target[k] = isObject(patch[k]) && isObject(target[k]) ? merge(target[k], patch[k]) : patch[k];
+    });
+    return target;
+  }
+  function str(v, fallback, max) { return typeof v === 'string' && v.trim() ? v.trim().slice(0, max || 80) : fallback; }
+  function newId() { return 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+  function otherAdult(who) { return who === 'a1' ? 'a2' : 'a1'; }
+  function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function el(tag, props, kids) {
+    var node = document.createElement(tag), k;
+    if (props) {
+      for (k in props) {
+        if (k === 'class') node.className = props[k];
+        else if (k === 'text') node.textContent = props[k];
+        else if (k === 'on') { for (var ev in props.on) node.addEventListener(ev, props.on[ev]); }
+        else if (props[k] !== null && props[k] !== undefined && props[k] !== false) node.setAttribute(k, props[k] === true ? '' : props[k]);
+      }
+    }
+    (kids || []).forEach(function (kid) { if (kid) node.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid); });
+    return node;
+  }
+  function button(cls, label, onTap, disabled) {
+    return el('button', { class: cls, type: 'button', disabled: !!disabled, on: { click: onTap } }, [label]);
+  }
+  function svg(pathD, cls) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    if (cls) s.setAttribute('class', cls);
+    var p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', pathD);
+    s.appendChild(p);
+    return s;
+  }
+  var STAR = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
+  function checkIcon() {
+    var s = svg('M4.5 12.5l5 5 10-11'), p = s.firstChild;
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'var(--on-color)');
+    p.setAttribute('stroke-width', '3.2');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    return s;
+  }
+
+  // ---------- Dates and rotation ----------
+
+  function dayIndex(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+  function dateOfIndex(i) { var u = new Date(i * 864e5); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
+  function weekIndex(dayIdx) { return Math.floor((dayIdx + 3) / 7); }          // weeks start on Monday
+  function weekStart(dayIdx) { return weekIndex(dayIdx) * 7 - 3; }
+  function keyOf(dayIdx) {
+    var d = dateOfIndex(dayIdx), m = d.getMonth() + 1, n = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (n < 10 ? '0' : '') + n;
+  }
+  function longDate(dayIdx) { var d = dateOfIndex(dayIdx); return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); }
+  function shortDate(dayIdx) { var d = dateOfIndex(dayIdx); return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); }
+
+  // Which job set each adult has, and which adult helps each child, on a given day.
+  function rotation(cfg, dayIdx) {
+    var w = weekIndex(dayIdx);
+    var setParity = (w + cfg.setFlip) % 2;
+    var unit = cfg.helperEvery === '1d' ? dayIdx : cfg.helperEvery === '1w' ? w : Math.floor(w / 2);
+    var helperParity = (unit + cfg.helperFlip) % 2;
+    return {
+      setParity: setParity,
+      helperParity: helperParity,
+      sets: { a1: setParity ? 'B' : 'A', a2: setParity ? 'A' : 'B' },
+      helpers: { k1: helperParity ? 'a2' : 'a1', k2: helperParity ? 'a1' : 'a2' }
+    };
+  }
+  function nextChange(cfg, dayIdx, field) {
+    var now = rotation(cfg, dayIdx)[field];
+    for (var i = 1; i <= 15; i++) { if (rotation(cfg, dayIdx + i)[field] !== now) return dayIdx + i; }
+    return dayIdx + 7;
+  }
+
+  // ---------- Config ----------
+
+  function normalize(raw) {
+    var d = DEFAULT_CONFIG, r = isObject(raw) ? raw : {};
+    var names = isObject(r.names) ? r.names : {}, sets = isObject(r.sets) ? r.sets : {};
+    var badges = isObject(r.badges) ? r.badges : d.badges;
+    function badge(v) { return str(v, '', 3); }
+    var cfg = {
+      v: 2,
+      names: { a1: str(names.a1, d.names.a1, 40), a2: str(names.a2, d.names.a2, 40), k1: str(names.k1, d.names.k1, 40), k2: str(names.k2, d.names.k2, 40) },
+      badges: { a1: badge(badges.a1), a2: badge(badges.a2), k1: badge(badges.k1), k2: badge(badges.k2) },
+      sets: { A: str(sets.A, d.sets.A), B: str(sets.B, d.sets.B) },
+      helperEvery: EVERY[r.helperEvery] ? r.helperEvery : d.helperEvery,
+      setFlip: r.setFlip ? 1 : 0,
+      helperFlip: r.helperFlip ? 1 : 0,
+      kidsNeedOk: r.kidsNeedOk !== false,
+      chores: []
+    };
+    var seen = {};
+    (Array.isArray(r.chores) ? r.chores : d.chores).forEach(function (c) {
+      if (!c || typeof c.id !== 'string' || !/^[A-Za-z0-9]+$/.test(c.id) || seen[c.id]) return;
+      var group = GROUPS[c.g], text = str(c.t, '', 120);
+      if (!group || !text) return;
+      seen[c.id] = true;
+      var chore = { id: c.id, g: c.g, t: text };
+      if (group.kind === 'kid') {
+        chore.pic = str(c.pic, '⭐', 8);
+        chore.when = group.period === 'day' && ROUTINES.indexOf(c.when) >= 0 ? c.when : '';
+        chore.note = str(c.note, '');
+      }
+      cfg.chores.push(chore);
+    });
+    return cfg;
+  }
+  function choresIn(cfg, g) { return cfg.chores.filter(function (c) { return c.g === g; }); }
+
+  // The chosen badge, or else one letter of the name, or two when another person shares that letter.
+  function initials(cfg, who) {
+    if (cfg.badges[who]) return cfg.badges[who];
+    var name = cfg.names[who], first = name.charAt(0).toUpperCase();
+    var shared = Object.keys(cfg.names).some(function (other) {
+      return other !== who && cfg.names[other].charAt(0).toUpperCase() === first;
+    });
+    return shared ? first + name.charAt(1).toLowerCase() : first;
+  }
+
+  function avatar(cfg, who) {
+    var text = initials(cfg, who);
+    return el('div', { class: 'avatar who-' + who + (text.length > 2 ? ' long' : ''), text: text });
+  }
+
+  // ---------- Storage on this device (used when the page has no shared store) ----------
+
+  function localStore() {
+    var mem = {}, subs = {};
+    function read(path) {
+      try { var raw = window.localStorage.getItem('choreboard:' + path); if (raw) return JSON.parse(raw); } catch (e) {}
+      return mem[path] || null;
+    }
+    function snap(path) {
+      var data = read(path);
+      return { id: path.split('/').pop(), exists: !!data, data: function () { return data || undefined; }, metadata: { fromCache: false, hasPendingWrites: false } };
+    }
+    function emit(path) { (subs[path] || []).slice().forEach(function (fn) { fn(snap(path)); }); }
+    function write(path, data) {
+      mem[path] = data;
+      try { window.localStorage.setItem('choreboard:' + path, JSON.stringify(data)); } catch (e) {}
+      emit(path);
+    }
+    window.addEventListener('storage', function (e) {
+      if (e.key && e.key.indexOf('choreboard:') === 0) emit(e.key.slice(11));
+    });
+    return {
+      doc: function (path) {
+        return {
+          set: function (data) { write(path, clone(data)); return Promise.resolve(); },
+          update: function (patch) {
+            var cur = read(path);
+            if (!cur) return Promise.reject({ code: 'invalid_argument', message: 'No such document' });
+            write(path, merge(clone(cur), clone(patch)));
+            return Promise.resolve();
+          },
+          onSnapshot: function (next) {
+            var live = true;
+            function fn(s) { if (live) next(s); }
+            (subs[path] = subs[path] || []).push(fn);
+            Promise.resolve().then(function () { fn(snap(path)); });
+            return function () { live = false; subs[path] = (subs[path] || []).filter(function (f) { return f !== fn; }); };
+          }
+        };
+      }
+    };
+  }
+
+  // ---------- State ----------
+
+  var S = {
+    db: null,
+    mode: 'connecting',            // connecting | shared | local
+    cfg: normalize(null),
+    today: dayIndex(new Date()),
+    config: slot(),
+    day: slot(),                   // today's check marks and trades
+    week: slot(),                  // this week's check marks and trades
+    draft: null,                   // settings being edited, or null
+    trade: null,                   // trade being put together: { by, period, give, take }, or null
+    gate: null,                    // grown-up question on screen: { title, lines, a, b, options, onPass }, or null
+    gateLockedUntil: 0             // a wrong answer locks the question for a few seconds
+  };
+
+  function slot() {
+    return { path: null, data: {}, pending: {}, exists: false, ready: false, confirmed: false, late: false, dead: false, unsub: null, timer: null, queue: Promise.resolve() };
+  }
+  function slotOf(period) { return period === 'day' ? S.day : S.week; }
+
+  function watch(s, path, onData) {
+    if (s.unsub) s.unsub();
+    clearTimeout(s.timer);
+    s.path = path; s.data = {}; s.pending = {}; s.exists = false; s.ready = false; s.confirmed = false; s.late = false; s.dead = false;
+    s.queue = Promise.resolve();
+    s.timer = setTimeout(function () { s.late = true; render(); }, 10000);
+    s.unsub = S.db.doc(path).onSnapshot(function (snap) {
+      var cached = !!(snap.metadata && snap.metadata.fromCache);
+      if (!cached) { clearTimeout(s.timer); s.late = false; s.confirmed = true; }
+      s.exists = !!snap.exists;
+      s.data = snap.exists ? (snap.data() || {}) : {};
+      s.ready = !(cached && !snap.exists);
+      if (onData) onData();
+      render();
+    }, function () {
+      clearTimeout(s.timer);
+      s.late = false; s.dead = true;
+      render();
+    });
+  }
+
+  function canWrite(s) { return S.mode !== 'connecting' && s.ready && !s.dead; }
+
+  // One write at a time per document. Resolves true when the patch is stored.
+  function save(s, patch, failMessage) {
+    var path = s.path;
+    s.queue = s.queue.then(function () {
+      if (s.path !== path) return null;
+      var ref = S.db.doc(path);
+      return s.exists ? ref.update(patch) : ref.set(patch).then(function () { s.exists = true; });
+    }).then(function () {
+      if (s.path === path) s.data = merge(clone(s.data), clone(patch));
+      return true;
+    }, function () {
+      if (s.path === path) toast(failMessage);
+      return false;
+    });
+    return s.queue;
+  }
+
+  // A job's mark is true (done), 'ask' (a child says it is done and waits for a grown-up), or anything else (open).
+  function mark(s, key) { return key in s.pending ? s.pending[key] : s.data[key]; }
+  function isDone(s, key) { return mark(s, key) === true; }
+
+  function setMarks(s, marks) {
+    if (!canWrite(s)) return;
+    var path = s.path, keys = Object.keys(marks);
+    keys.forEach(function (k) { s.pending[k] = marks[k]; });
+    render();
+    save(s, marks, 'That check mark did not save. Check the Wi-Fi and tap it again.').then(function () {
+      if (s.path !== path) return;
+      keys.forEach(function (k) { if (s.pending[k] === marks[k]) delete s.pending[k]; });
+      render();
+    });
+  }
+  function setMark(s, key, value) { var marks = {}; marks[key] = value; setMarks(s, marks); }
+  function toggle(s, key) { setMark(s, key, !isDone(s, key)); }
+
+  function subscribePeriods() {
+    watch(S.day, 'days/' + keyOf(S.today));
+    watch(S.week, 'weeks/' + keyOf(weekStart(S.today)));
+  }
+
+  function start(db, mode) {
+    S.db = db; S.mode = mode;
+    watch(S.config, 'house/config', function () { if (S.config.exists) S.cfg = normalize(S.config.data); });
+    subscribePeriods();
+    render();
+  }
+
+  // Roll over at midnight when the board is left open.
+  setInterval(function () {
+    var now = dayIndex(new Date());
+    if (now === S.today) return;
+    S.today = now;
+    S.trade = null;
+    S.gate = null;
+    renderGate();
+    if (S.db) subscribePeriods();
+    render();
+  }, 30000);
+
+  // ---------- Grown-up question ----------
+  // A sum a four- or five-year-old can't do yet stands between the children and
+  // anything only a grown-up should decide. Nothing is stored and there is no code to remember.
+
+  function openGate(title, lines, onPass) {
+    if (Date.now() < S.gateLockedUntil) { toast('Wait a few seconds, then try again.'); return; }
+    var a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4), answer = a + b;
+    var wrong = [-3, -2, -1, 1, 2, 3].map(function (d) { return answer + d; });
+    while (wrong.length > 5) wrong.splice(Math.floor(Math.random() * wrong.length), 1);
+    var options = wrong.concat([answer]).sort(function (x, y) { return x - y; });
+    S.gate = { title: title, lines: lines, a: a, b: b, options: options, onPass: onPass };
+    renderGate();
+  }
+  function closeGate() { S.gate = null; renderGate(); }
+
+  function renderGate() {
+    var root = document.getElementById('gate-root'), g = S.gate;
+    root.textContent = '';
+    if (!g) return;
+    var sheet = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gate-title' }, [
+      el('h2', { id: 'gate-title', text: 'Grown-ups only' }),
+      el('p', { class: 'gate-what', text: g.title }),
+      g.lines.length ? el('ul', { class: 'gate-list' }, g.lines.map(function (line) { return el('li', { text: line }); })) : null,
+      el('h3', { text: 'What is ' + g.a + ' + ' + g.b + '?' }),
+      el('div', { class: 'answers' }, g.options.map(function (n) {
+        return button('btn', String(n), function () {
+          var pass = g.onPass;
+          closeGate();
+          if (n === g.a + g.b) { pass(); return; }
+          S.gateLockedUntil = Date.now() + 10000;
+          toast('Not quite. Try again in ten seconds.');
+        });
+      })),
+      el('div', { class: 'sheet-actions one' }, [button('btn', 'Cancel', closeGate)])
+    ]);
+    root.appendChild(el('div', { class: 'overlay' }, [sheet]));
+  }
+
+  // ---------- Trades between the adults ----------
+  // A trade lives in the day or week document under _swaps:
+  //   { by: 'a1' | 'a2', give: choreId, take: choreId, state: 'pending' | 'accepted' | 'closed' }
+  // One adult asks; the trade only moves jobs once the other accepts.
+
+  function plan(cfg, rot, period) {
+    var s = slotOf(period), suffix = period === 'day' ? 'd' : 'w';
+    var owner = {}, byId = {}, order = [], inTrade = {}, trades = [];
+    ADULTS.forEach(function (who) {
+      choresIn(cfg, rot.sets[who] + suffix).forEach(function (c) { owner[c.id] = who; byId[c.id] = c; order.push(c.id); });
+    });
+    var raw = isObject(s.data._swaps) ? s.data._swaps : {};
+    Object.keys(raw).sort().forEach(function (id) {
+      var w = raw[id];
+      if (!isObject(w) || (w.state !== 'pending' && w.state !== 'accepted')) return;
+      if (owner[w.give] !== w.by || owner[w.take] !== otherAdult(w.by) || inTrade[w.give] || inTrade[w.take]) return;
+      var trade = { id: id, period: period, by: w.by, other: otherAdult(w.by), give: byId[w.give], take: byId[w.take], state: w.state };
+      inTrade[w.give] = inTrade[w.take] = trade;
+      trades.push(trade);
+    });
+    var jobs = { a1: [], a2: [] };
+    [false, true].forEach(function (movedPass) {
+      order.forEach(function (id) {
+        var trade = inTrade[id], moved = !!trade && trade.state === 'accepted';
+        if (moved !== movedPass) return;
+        jobs[moved ? otherAdult(owner[id]) : owner[id]].push({ chore: byId[id], trade: trade || null, from: moved ? owner[id] : null });
+      });
+    });
+    return { period: period, slot: s, jobs: jobs, trades: trades };
+  }
+
+  function tradable(p, who) {
+    return p.jobs[who].filter(function (j) { return !j.trade && !isDone(p.slot, j.chore.id); });
+  }
+
+  function setTrade(period, id, fields) {
+    var s = slotOf(period);
+    if (!canWrite(s)) return Promise.resolve(false);
+    var entry = {}, patch = { _swaps: entry };
+    entry[id] = fields;
+    return save(s, patch, 'That trade did not save. Check the Wi-Fi and try again.').then(function (ok) { render(); return ok; });
+  }
+
+  function openTrade(by) { S.trade = { by: by, period: null, give: null, take: null }; renderTrade(); }
+  function closeTrade() { S.trade = null; renderTrade(); }
+
+  function renderTrade() {
+    var root = document.getElementById('trade-root'), t = S.trade, cfg = S.cfg;
+    root.textContent = '';
+    if (!t) return;
+    var rot = rotation(cfg, S.today), other = otherAdult(t.by);
+    var plans = { day: plan(cfg, rot, 'day'), week: plan(cfg, rot, 'week') };
+    function still(period, who, id) { return !!period && tradable(plans[period], who).some(function (j) { return j.chore.id === id; }); }
+    if (t.give && !still(t.period, t.by, t.give)) { t.period = null; t.give = null; t.take = null; }
+    if (t.take && !still(t.period, other, t.take)) t.take = null;
+
+    var give = [], take = [];
+    ['day', 'week'].forEach(function (period) {
+      var mine = tradable(plans[period], t.by);
+      if (!mine.length || !canWrite(plans[period].slot)) return;
+      give.push(el('div', { class: 'group-title' }, [el('span', { text: capital(PERIOD_WORD[period]) })]));
+      mine.forEach(function (j) {
+        var on = t.period === period && t.give === j.chore.id;
+        give.push(el('button', { class: 'pick who-' + t.by, type: 'button', 'aria-pressed': on ? 'true' : 'false', on: { click: function () {
+          t.period = period; t.give = j.chore.id; t.take = null; renderTrade();
+        } } }, [j.chore.t]));
+      });
+    });
+    if (t.period) {
+      tradable(plans[t.period], other).forEach(function (j) {
+        take.push(el('button', { class: 'pick who-' + other, type: 'button', 'aria-pressed': t.take === j.chore.id ? 'true' : 'false', on: { click: function () {
+          t.take = j.chore.id; renderTrade();
+        } } }, [j.chore.t]));
+      });
+    }
+
+    var sheet = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'trade-title' }, [
+      el('h2', { id: 'trade-title', text: cfg.names[t.by] + ', trade a job with ' + cfg.names[other] }),
+      el('p', { class: 'hint', text: 'Pick one job to give and one to take. Nothing moves until ' + cfg.names[other] + ' accepts. A trade lasts for today or for this week, then the usual rotation carries on.' }),
+      el('h3', { text: 'The job you give' }),
+      give.length ? el('div', null, give) : el('p', { class: 'hint', text: 'No jobs to trade right now. Jobs that are done or already in a trade can’t be offered.' }),
+      el('h3', { text: 'The job you take' }),
+      !t.period ? el('p', { class: 'hint', text: 'Pick the job you give first.' })
+        : take.length ? el('div', null, take)
+        : el('p', { class: 'hint', text: cfg.names[other] + ' has no open jobs ' + PERIOD_WORD[t.period] + '.' }),
+      el('div', { class: 'sheet-actions' }, [
+        button('btn', 'Cancel', closeTrade),
+        button('btn primary', 'Ask ' + cfg.names[other], function () {
+          var ask = S.trade;
+          S.trade = null;
+          renderTrade();
+          setTrade(ask.period, newId(), { by: ask.by, give: ask.give, take: ask.take, state: 'pending' });
+        }, !(t.give && t.take))
+      ])
+    ]);
+    root.appendChild(el('div', { class: 'overlay' }, [sheet]));
+  }
+
+  function tradeCard(cfg, trade) {
+    var by = cfg.names[trade.by], other = cfg.names[trade.other], when = PERIOD_WORD[trade.period];
+    var locked = !canWrite(slotOf(trade.period));
+    function answer(state) { return function () { setTrade(trade.period, trade.id, { state: state }); }; }
+    if (trade.state === 'pending') {
+      return el('div', { class: 'offer who-' + trade.other }, [
+        el('h3', { text: by + ' asks ' + other + ' to trade a job ' + when }),
+        el('p', { text: by + ' gives: ' + trade.give.t }),
+        el('p', { text: by + ' takes: ' + trade.take.t }),
+        el('div', { class: 'actions' }, [
+          button('btn primary', other + ' accepts', answer('accepted'), locked),
+          button('btn', other + ' says no', answer('closed'), locked),
+          button('btn', by + ' takes it back', answer('closed'), locked)
+        ])
+      ]);
+    }
+    return el('div', { class: 'offer who-both' }, [
+      el('h3', { text: 'Traded ' + when }),
+      el('p', { text: by + ' does: ' + trade.take.t }),
+      el('p', { text: other + ' does: ' + trade.give.t }),
+      el('div', { class: 'actions' }, [button('btn', 'Undo this trade', answer('closed'), locked)])
+    ]);
+  }
+
+  // ---------- Main view ----------
+
+  function jobRow(cfg, p, job) {
+    var id = job.chore.id, tag = null;
+    if (job.from) tag = 'Traded from ' + cfg.names[job.from];
+    else if (job.trade) tag = 'Trade asked';
+    return el('button', { class: 'job', type: 'button', 'aria-pressed': isDone(p.slot, id) ? 'true' : 'false', disabled: !canWrite(p.slot), on: { click: function () { toggle(p.slot, id); } } }, [
+      el('span', { class: 'box' }, [checkIcon()]),
+      el('span', { class: 'text' }, [job.chore.t, tag ? el('span', { class: 'tag', text: tag }) : null])
+    ]);
+  }
+
+  function jobGroup(cfg, title, p, who) {
+    var jobs = p.jobs[who];
+    var done = jobs.filter(function (j) { return isDone(p.slot, j.chore.id); }).length;
+    var nodes = [el('div', { class: 'group-title' }, [el('span', { text: title }), el('span', { text: done + ' of ' + jobs.length })])];
+    if (!jobs.length) nodes.push(el('div', { class: 'empty', text: 'Nothing here. Add jobs in Settings.' }));
+    jobs.forEach(function (j) { nodes.push(jobRow(cfg, p, j)); });
+    return nodes;
+  }
+
+  function adultCard(cfg, rot, who, plans) {
+    var open = tradable(plans.day, who).length + tradable(plans.week, who).length;
+    return el('section', { class: 'card who-' + who }, [
+      el('div', { class: 'head' }, [
+        avatar(cfg, who),
+        el('div', null, [el('h2', { text: cfg.names[who] }), el('div', { class: 'sub', text: cfg.sets[rot.sets[who]] })])
+      ])
+    ].concat(
+      jobGroup(cfg, 'Today', plans.day, who),
+      jobGroup(cfg, 'This week', plans.week, who),
+      [button('btn small trade', 'Trade a job with ' + cfg.names[otherAdult(who)], function () { openTrade(who); }, !open)]
+    ));
+  }
+
+  // A child's job on the board: { chore, slot, when }.
+  function kidJobs(chores, s, when) {
+    return chores.map(function (c) { return { chore: c, slot: s, when: when === null ? c.when : when }; });
+  }
+  function isWaiting(cfg, job) { return cfg.kidsNeedOk && mark(job.slot, job.chore.id) === 'ask'; }
+
+  // With grown-up OK on, a child's tap only asks; a grown-up turns it into a star or takes a star back.
+  function tapTile(cfg, job) {
+    var s = job.slot, id = job.chore.id, now = mark(s, id);
+    if (!cfg.kidsNeedOk) { setMark(s, id, now !== true); return; }
+    if (now === true) openGate('Take the star back', [job.chore.t], function () { setMark(s, id, false); });
+    else setMark(s, id, now === 'ask' ? false : 'ask');
+  }
+
+  function tile(cfg, job) {
+    var c = job.chore, waiting = isWaiting(cfg, job);
+    return el('button', { class: 'tile' + (waiting ? ' asking' : ''), type: 'button', 'aria-pressed': isDone(job.slot, c.id) ? 'true' : 'false', disabled: !canWrite(job.slot), on: { click: function () { tapTile(cfg, job); } } }, [
+      svg(STAR, 'star'),
+      el('span', { class: 'when', text: job.when }),
+      el('span', { class: 'body' }, [
+        el('span', { class: 'pic', 'aria-hidden': 'true', text: c.pic }),
+        el('span', { class: 'text', text: c.t }),
+        c.note ? el('span', { class: 'note', text: c.note }) : null,
+        waiting ? el('span', { class: 'wait', text: 'Show a grown-up' }) : null
+      ])
+    ]);
+  }
+
+  function tileGrid(cfg, jobs) {
+    if (!jobs.length) return el('div', { class: 'empty', text: 'No jobs yet. Add some in Settings.' });
+    return el('div', { class: 'tiles' + (jobs.length % 3 === 0 ? ' three' : '') }, jobs.map(function (j) { return tile(cfg, j); }));
+  }
+
+  // One grown-up answer turns every job a child is waiting on into a star.
+  function okBar(cfg, jobs, whose) {
+    var waiting = jobs.filter(function (j) { return isWaiting(cfg, j); });
+    if (!waiting.length) return null;
+    return el('div', { class: 'okbar' }, [
+      el('span', { text: waiting.length === 1 ? '1 job waiting for a grown-up' : waiting.length + ' jobs waiting for a grown-up' }),
+      button('btn small', 'Grown-up OK', function () {
+        openGate('Give ' + whose + ' a star for:', waiting.map(function (j) { return j.chore.t; }), function () {
+          [S.day, S.week].forEach(function (s) {
+            var marks = {};
+            waiting.forEach(function (j) { if (j.slot === s) marks[j.chore.id] = true; });
+            if (Object.keys(marks).length) setMarks(s, marks);
+          });
+        });
+      })
+    ]);
+  }
+
+  function byRoutine(chores) {
+    function rank(c) { var i = ROUTINES.indexOf(c.when); return i < 0 ? ROUTINES.length : i; }
+    return chores.map(function (c, i) { return { c: c, i: i }; })
+      .sort(function (a, b) { return rank(a.c) - rank(b.c) || a.i - b.i; })
+      .map(function (x) { return x.c; });
+  }
+
+  function kidCard(cfg, rot, kid) {
+    var daily = kidJobs(byRoutine(choresIn(cfg, kid + 'd')), S.day, null);
+    var weekly = kidJobs(choresIn(cfg, kid + 'w'), S.week, '');
+    return el('section', { class: 'card kidcard who-' + kid }, [
+      el('div', { class: 'head' }, [
+        avatar(cfg, kid),
+        el('div', null, [
+          el('h2', { text: cfg.names[kid] }),
+          el('div', { class: 'sub', text: 'Grown-up helper: ' + cfg.names[rot.helpers[kid]] })
+        ])
+      ]),
+      okBar(cfg, daily.concat(weekly), cfg.names[kid]),
+      el('div', { class: 'group-title' }, [el('span', { text: 'Every day' })]),
+      tileGrid(cfg, daily),
+      el('div', { class: 'group-title' }, [el('span', { text: 'This week' })]),
+      tileGrid(cfg, weekly)
+    ]);
+  }
+
+  function togetherCard(cfg) {
+    var jobs = kidJobs(choresIn(cfg, 'Td'), S.day, 'Every day').concat(kidJobs(choresIn(cfg, 'Tw'), S.week, 'This week'));
+    if (!jobs.length) return null;
+    return el('section', { class: 'card kidcard together who-both' }, [
+      el('div', { class: 'head' }, [
+        el('div', { class: 'faces' }, [
+          avatar(cfg, 'k1'),
+          avatar(cfg, 'k2')
+        ]),
+        el('h2', { text: cfg.names.k1 + ' and ' + cfg.names.k2 + ' together' })
+      ]),
+      okBar(cfg, jobs, cfg.names.k1 + ' and ' + cfg.names.k2),
+      el('div', { style: 'height:12px' }),
+      tileGrid(cfg, jobs)
+    ]);
+  }
+
+  function render() {
+    var cfg = S.cfg, today = S.today, rot = rotation(cfg, today);
+    var plans = { day: plan(cfg, rot, 'day'), week: plan(cfg, rot, 'week') };
+    var trades = plans.day.trades.concat(plans.week.trades);
+    var rules = choresIn(cfg, 'R');
+
+    var notice = null;
+    if (S.day.dead || S.week.dead || S.config.dead) notice = 'This board lost its connection to the saved chores. Reload the page to reconnect.';
+    else if (S.day.late || S.week.late || S.config.late) notice = 'The saved chores can’t be reached yet. Check the Wi-Fi. Check marks may be out of date.';
+
+    var status = S.mode === 'connecting' ? 'Connecting…'
+      : S.mode === 'shared' ? 'Check marks sync to every signed-in screen.'
+      : 'Check marks are saved on this screen only.';
+
+    var app = document.getElementById('app');
+    var fresh = el('div', null, [
+      el('header', { class: 'top' }, [
+        el('div', null, [el('h1', { text: 'Chore board' }), el('div', { class: 'date', text: longDate(today) })]),
+        el('p', { class: 'turns' }, [
+          'Job sets swap ', el('b', { text: shortDate(nextChange(cfg, today, 'setParity')) }), el('br'),
+          'Helpers swap ', el('b', { text: shortDate(nextChange(cfg, today, 'helperParity')) })
+        ])
+      ]),
+      notice ? el('div', { class: 'notice', role: 'status', text: notice }) : null,
+      el('div', null, trades.map(function (t) { return tradeCard(cfg, t); })),
+      el('div', { class: 'pair' }, ADULTS.map(function (who) { return adultCard(cfg, rot, who, plans); })),
+      el('div', { class: 'pair' }, [kidCard(cfg, rot, 'k1'), kidCard(cfg, rot, 'k2')]),
+      togetherCard(cfg),
+      rules.length ? el('div', { class: 'rules' }, [
+        el('h3', { text: 'House rules' }),
+        el('ul', null, rules.map(function (r) { return el('li', { text: r.t }); }))
+      ]) : null,
+      el('footer', { class: 'foot' }, [
+        el('div', { text: status }),
+        el('button', { class: 'btn', type: 'button', id: 'open-settings', on: { click: openSettings } }, ['Settings'])
+      ])
+    ]);
+    app.textContent = '';
+    app.appendChild(fresh);
+    if (S.trade) renderTrade();
+  }
+
+  // ---------- Settings ----------
+
+  function openSettings() {
+    function open() { S.draft = clone(S.cfg); renderSettings(); }
+    if (S.cfg.kidsNeedOk) openGate('Open Settings', [], open); else open();
+  }
+  function closeSettings() {
+    S.draft = null;
+    renderSettings();
+    var b = document.getElementById('open-settings');
+    if (b) b.focus();
+  }
+  function canSave() { return S.mode !== 'connecting' && S.config.confirmed && !S.config.dead; }
+
+  function saveSettings() {
+    if (!canSave()) return;
+    var next = normalize(S.draft);
+    S.config.queue = S.config.queue.then(function () {
+      return S.db.doc('house/config').set(next);
+    }).then(function () {
+      S.cfg = next;
+      closeSettings();
+      render();
+    }, function () {
+      toast('Settings did not save. Check the Wi-Fi and try again.');
+    });
+  }
+
+  function textInput(id, label, value, onInput, maxLength) {
+    return el('input', { id: id, type: 'text', maxlength: String(maxLength || 80), value: value, 'aria-label': label, autocomplete: 'off', on: { input: function (e) { onInput(e.target.value); } } });
+  }
+  function field(id, label, value, onInput, maxLength) {
+    var input = textInput(id, null, value, onInput, maxLength || 40);
+    return el('div', { class: 'field' }, [el('label', { for: id, text: label }), input]);
+  }
+  function personFields(person) {
+    var d = S.draft, id = person.id;
+    return el('div', { class: 'person' }, [
+      field('name-' + id, person.label, d.names[id], function (v) { d.names[id] = v; }),
+      field('badge-' + id, 'Badge', d.badges[id], function (v) { d.badges[id] = v; }, 3)
+    ]);
+  }
+
+  function choreRow(c, group) {
+    var d = S.draft, kind = GROUPS[group].kind;
+    var remove = button('btn small', 'Remove', function () { d.chores = d.chores.filter(function (x) { return x !== c; }); renderSettings(); });
+    var text = textInput('chore-' + c.id, kind === 'rule' ? 'Rule' : 'Job', c.t, function (v) { c.t = v; }, 120);
+    if (kind !== 'kid') return el('div', { class: 'row' }, [text, remove]);
+
+    var daily = GROUPS[group].period === 'day';
+    var routine = daily ? el('select', { id: 'when-' + c.id, 'aria-label': 'Routine', on: { change: function (e) { c.when = e.target.value; } } },
+      [el('option', { value: '', selected: !c.when, text: 'Any time' })].concat(ROUTINES.map(function (r) {
+        return el('option', { value: r, selected: c.when === r, text: r });
+      }))) : null;
+    return el('div', { class: 'row kid' }, [
+      textInput('pic-' + c.id, 'Picture', c.pic, function (v) { c.pic = v; }, 8),
+      text,
+      remove,
+      el('div', { class: 'extra' + (daily ? ' two' : '') }, [
+        routine,
+        el('input', { id: 'note-' + c.id, type: 'text', maxlength: '80', value: c.note, placeholder: 'Note for the grown-up (optional)', 'aria-label': 'Note for the grown-up', autocomplete: 'off', on: { input: function (e) { c.note = e.target.value; } } })
+      ])
+    ]);
+  }
+
+  function choreEditor(group, heading, addLabel) {
+    var d = S.draft;
+    return el('div', null, [
+      el('h3', { text: heading }),
+      el('div', null, d.chores.filter(function (c) { return c.g === group; }).map(function (c) { return choreRow(c, group); })),
+      button('btn small', addLabel || 'Add a job', function () {
+        var c = { id: newId(), g: group, t: '', pic: '', when: '', note: '' };
+        d.chores.push(c);
+        renderSettings();
+        var input = document.getElementById((GROUPS[group].kind === 'kid' ? 'pic-' : 'chore-') + c.id);
+        if (input) input.focus();
+      })
+    ]);
+  }
+
+  function renderSettings() {
+    var root = document.getElementById('settings-root'), d = S.draft;
+    root.textContent = '';
+    if (!d) return;
+
+    var preview = normalize(d), rot = rotation(preview, S.today), n = preview.names;
+    var select = el('select', { id: 'helper-every', on: { change: function (e) { d.helperEvery = e.target.value; renderSettings(); } } },
+      Object.keys(EVERY).map(function (k) { return el('option', { value: k, selected: d.helperEvery === k, text: capital(EVERY[k]) }); }));
+
+    var sheet = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' }, [
+      el('h2', { id: 'settings-title', text: 'Settings' }),
+
+      el('h3', { text: 'Who lives here' }),
+      el('p', { class: 'hint', text: 'The badge is what shows in each person’s circle: up to three letters, or one picture. Leave it blank to use the start of the name.' }),
+      el('div', { class: 'fields' }, PEOPLE.map(personFields)),
+
+      el('h3', { text: 'Rotation' }),
+      el('p', { class: 'hint', text: 'The two job sets trade places between the adults every Monday. Each child keeps the same jobs; the grown-up who helps them swaps on the schedule below.' }),
+      el('div', { class: 'fields' }, [
+        field('set-a', 'First job set', d.sets.A, function (v) { d.sets.A = v; }, 80),
+        field('set-b', 'Second job set', d.sets.B, function (v) { d.sets.B = v; }, 80),
+        el('div', { class: 'field' }, [el('label', { for: 'helper-every', text: 'Helpers swap' }), select])
+      ]),
+      el('div', { class: 'preview' }, ADULTS.map(function (who) {
+        var kid = rot.helpers.k1 === who ? 'k1' : 'k2';
+        return el('div', { text: 'Right now, ' + n[who] + ' has ' + preview.sets[rot.sets[who]] + ' and helps ' + n[kid] + '.' });
+      })),
+      el('div', { class: 'swaps' }, [
+        button('btn', 'Swap job sets now', function () { d.setFlip = d.setFlip ? 0 : 1; renderSettings(); }),
+        button('btn', 'Swap helpers now', function () { d.helperFlip = d.helperFlip ? 0 : 1; renderSettings(); })
+      ]),
+
+      el('h3', { text: 'Checking off the children’s jobs' }),
+      el('p', { class: 'hint', text: 'With a grown-up’s OK, a child’s tap marks the job as waiting. A grown-up answers a quick sum to turn the waiting jobs into stars, to take a star back, or to open Settings.' }),
+      el('div', { class: 'fields' }, [
+        el('div', { class: 'field' }, [
+          el('label', { for: 'kids-need-ok', text: 'A star needs' }),
+          el('select', { id: 'kids-need-ok', on: { change: function (e) { d.kidsNeedOk = e.target.value === 'ok'; } } }, [
+            el('option', { value: 'ok', selected: d.kidsNeedOk, text: 'A grown-up’s OK' }),
+            el('option', { value: 'tap', selected: !d.kidsNeedOk, text: 'Just a tap' })
+          ])
+        ])
+      ]),
+
+      el('p', { class: 'hint', style: 'margin-top:22px', text: 'Each child’s job has a picture (an emoji), a few words, and an optional note for the grown-up. Daily jobs can be tied to a routine.' }),
+      choreEditor('k1d', n.k1 + ': every day'),
+      choreEditor('k1w', n.k1 + ': once a week'),
+      choreEditor('k2d', n.k2 + ': every day'),
+      choreEditor('k2w', n.k2 + ': once a week'),
+      choreEditor('Td', n.k1 + ' and ' + n.k2 + ' together: every day'),
+      choreEditor('Tw', n.k1 + ' and ' + n.k2 + ' together: once a week'),
+      choreEditor('Ad', preview.sets.A + ': every day'),
+      choreEditor('Aw', preview.sets.A + ': once a week'),
+      choreEditor('Bd', preview.sets.B + ': every day'),
+      choreEditor('Bw', preview.sets.B + ': once a week'),
+      choreEditor('R', 'House rules', 'Add a rule'),
+
+      el('h3', { text: 'This screen' }),
+      el('p', { class: 'hint', text: navigator.userAgent }),
+
+      canSave() ? null : el('p', { class: 'hint', text: 'Saving turns on once the board has loaded the saved settings.' }),
+      el('div', { class: 'sheet-actions' }, [
+        button('btn', 'Cancel', closeSettings),
+        button('btn primary', 'Save', saveSettings, !canSave())
+      ])
+    ]);
+    root.appendChild(el('div', { class: 'overlay' }, [sheet]));
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (S.gate) closeGate(); else if (S.trade) closeTrade(); else if (S.draft) closeSettings();
+  });
+
+  // ---------- Toast ----------
+
+  var toastTimer = null;
+  function toast(message) {
+    var root = document.getElementById('toast-root');
+    root.textContent = '';
+    root.appendChild(el('div', { class: 'toast', text: message }));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { root.textContent = ''; }, 5000);
+  }
+
+  // ---------- Boot ----------
+
+  // `kept` is what the page was holding when a new version reloaded it.
+  function boot(kept) {
+    if (kept && isObject(kept.draft)) S.draft = kept.draft;
+    if (kept && isObject(kept.trade)) S.trade = kept.trade;
+    render();
+    renderSettings();
+
+    var claude = window.claude;
+    if (claude && claude.hot && claude.hot.snapshot) claude.hot.snapshot(function () { return { draft: S.draft, trade: S.trade }; });
+
+    // Use the shared store when this view has one; otherwise, or after ten
+    // seconds without an answer, keep everything on this screen.
+    var begun = false, wait = null;
+    function begin(db) {
+      if (begun) return;
+      begun = true;
+      clearTimeout(wait);
+      if (db) start(db, 'shared'); else start(localStore(), 'local');
+    }
+    if (!claude || typeof claude.use !== 'function') { begin(null); return; }
+    wait = setTimeout(function () { begin(null); }, 10000);
+    claude.use('db').then(begin, function () { begin(null); });
+  }
+
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
