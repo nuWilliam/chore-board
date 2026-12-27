@@ -1,0 +1,102 @@
+# Chore board
+
+A household chore board that runs on a kitchen screen, on phones and on tablets, all showing the
+same saved list. It is one Cloudflare Worker with a D1 database. There is no build step and no
+framework: the Worker works out who has what today, and each screen draws what it is given.
+
+## Put it online
+
+You need a free Cloudflare account and Node 20 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npx wrangler login
+```
+
+```bash
+npx wrangler d1 create chore-board
+```
+
+That prints a `database_id`. Paste it into `wrangler.toml` in place of `PASTE-THE-ID-FROM-D1-CREATE`, then:
+
+```bash
+npx wrangler deploy
+```
+
+The board stays locked until it has a household key. Make a long random one:
+
+```bash
+openssl rand -hex 24
+```
+
+```bash
+npx wrangler secret put HOUSE_KEY
+```
+
+Paste the random string when it asks. Keep it somewhere safe: it is the only password.
+The database tables are created the first time the board is opened.
+
+## Open it on each screen
+
+`BOARD` is the address `wrangler deploy` printed. `KEY` is the household key. Opening a link once
+signs that browser in for about a year.
+
+| Screen | Link |
+| --- | --- |
+| The kitchen screen: everyone, sized to never scroll | `BOARD/k/KEY/wall` |
+| One person's own list | `BOARD/k/KEY/me/NAME` |
+| Everyone, on a phone or computer | `BOARD/k/KEY` |
+
+`NAME` is a person's id from `chores.json` (Settings lists them under "Screens and calendars").
+
+**On an iPhone or iPad:** open the person's link in Safari, tap Share, then Add to Home Screen.
+The icon carries that person's badge and opens straight to their list.
+
+**Alerts:** a grown-up's phone can get an alert when a child taps a job as done. Open the board
+from the Home Screen icon (not from Safari), tap "Turn on alerts on this phone", and allow
+notifications. Needs iOS 16.4 or newer. "Alerts on" at the top of the list sends a test.
+
+**A star needs a grown-up's OK.** On the kitchen screen and on a child's tablet that is a sum to
+tap. On a grown-up's own list it is one tap.
+
+## Calendars
+
+Subscribe to these in any calendar app:
+
+- Everyone: `BOARD/cal/KEY/house.ics`
+- One person: `BOARD/cal/KEY/NAME.ics`
+
+Calendar apps refresh subscribed feeds on their own timetable, often once or twice a day.
+
+## Change the chores
+
+Use Settings on any screen: people, turns, pool and hot tub, trash and recycling, the reward jar,
+trade rules and every job. `chores.json` is only the starting point: it seeds the database the
+first time the board runs, and Settings is the source of truth after that.
+
+Home Screen icons are drawn from the badges and colours in `chores.json`. After changing those,
+run `node tools/icons.cjs` (it needs Playwright) and deploy again.
+
+## Work on it
+
+```bash
+npx wrangler dev --var HOUSE_KEY:any-test-key
+```
+
+```bash
+npm test
+```
+
+| Path | What it holds |
+| --- | --- |
+| `src/schedule.js` | Who has which job on which day. Pure, and covered by the tests. |
+| `src/board.js` | Turns the schedule and the saved check marks into what the Today screen shows. |
+| `src/trades.js`, `src/ics.js`, `src/push.js` | Trades and the ledger, the calendar feed, phone alerts. |
+| `src/index.js`, `src/store.js`, `src/pages.js` | Routes, the database, the server-drawn pages. |
+| `public/` | The Today screen, Settings, the screen check, the stylesheet and the icons. |
+| `reference/board.html` | The earlier single-file board, kept for reference only. |
+
+`/probe` checks what a screen's browser can do and saves the answers to `/probe/results`.

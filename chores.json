@@ -1,0 +1,1634 @@
+{
+  "version": 2,
+  "people": [
+    {
+      "id": "william",
+      "name": "Papi",
+      "kind": "adult",
+      "badge": "W",
+      "color": "#8a3a86"
+    },
+    {
+      "id": "xochitl",
+      "name": "Mami",
+      "kind": "adult",
+      "badge": "X",
+      "color": "#1c5d99"
+    },
+    {
+      "id": "luka",
+      "name": "Luka",
+      "kind": "kid",
+      "age": 5,
+      "badge": "LXS",
+      "color": "#c8540f"
+    },
+    {
+      "id": "logan",
+      "name": "Logan",
+      "kind": "kid",
+      "age": 4,
+      "badge": "LSS",
+      "color": "#17805a"
+    }
+  ],
+  "settings": {
+    "timezone": "America/Denver",
+    "week_starts": "mon",
+    "epoch_monday": "2026-12-28",
+    "adult_order": [
+      "xochitl",
+      "william"
+    ],
+    "kid_order": [
+      "luka",
+      "logan"
+    ],
+    "cook_flip": 0,
+    "kid_role_flip": 0,
+    "helper_flip": 0,
+    "helper_every_weeks": 2,
+    "water_owner": "william",
+    "trash_day": "tue",
+    "recycling": {
+      "enabled": true,
+      "every_weeks": 2,
+      "next_pickup": "2027-01-05"
+    },
+    "pool": {
+      "enabled": true,
+      "mode": "winter_hold",
+      "gallons": 30000,
+      "filter": "DE with multiport valve"
+    },
+    "hot_tub": {
+      "enabled": true
+    },
+    "kids": {
+      "stars_need_grown_up_ok": true,
+      "jar_goal": 60,
+      "money_jobs_enabled": true,
+      "money_days": [
+        "sat",
+        "sun"
+      ],
+      "money_week_line": 4,
+      "money_jobs_per_day": 2,
+      "money_weekly_cap_cents": 200,
+      "money_tiers_cents": [
+        25,
+        50,
+        100
+      ],
+      "save_percent": 50
+    },
+    "barter": {
+      "grit_multiplier": 1.5,
+      "ledger_cap_credits": 120,
+      "handoff_streak_warning": 3
+    },
+    "confirm_on_first_run": [
+      "Papi has the weekday morning reset. Is that right?",
+      "Mami cooks in the week of December 28, 2026, and the roles flip every Monday after that. Is that right?"
+    ]
+  },
+  "roles": {
+    "cook": {
+      "label": "Cook week",
+      "zone": "Front of house: kitchen, dining room, living room, hallway, courtyard",
+      "summary": "Cooks dinner and leads the after-dinner walk with Caly and the boys. One front-of-house block Monday to Thursday."
+    },
+    "clean": {
+      "label": "Clean week",
+      "zone": "Back of house: bathrooms, bedrooms, laundry room, back patio, backyard",
+      "summary": "Closes the kitchen every night, feeds Caly dinner with the boys, finishes the shared laundry, takes the bins out, one back-of-house block each weekday, and plans next week's menu (the week they cook)."
+    }
+  },
+  "kid_roles": {
+    "table": {
+      "label": "Table Captain"
+    },
+    "caly": {
+      "label": "Caly's Chef"
+    }
+  },
+  "deep_focus": [
+    {
+      "cycle_week": 1,
+      "name": "Kitchen deep clean"
+    },
+    {
+      "cycle_week": 2,
+      "name": "Bathrooms and laundry deep clean"
+    },
+    {
+      "cycle_week": 3,
+      "name": "Bedrooms and living areas deep clean"
+    },
+    {
+      "cycle_week": 4,
+      "name": "Outside and house systems"
+    }
+  ],
+  "house_rules": [
+    "Grown-ups handle cleaning chemicals, sharp things, the stove and everything in the pool and hot tub area.",
+    "The boys are in the pool area only with a grown-up.",
+    "The boys step back while Caly eats."
+  ],
+  "kids_reward_menu": [
+    "Pick the trail for Sunday's hike",
+    "Pick the movie for family movie night",
+    "Pancake helpers on Saturday morning",
+    "Job date: one hour with Mami or Papi, one boy at a time, doing a real grown-up job together"
+  ],
+  "kids_money_rules": [
+    "Three kinds of jobs. Looking after himself (bed, clothes, plate, books) is never paid. Helping the family (his family job, the toy pickup, his weekend tiles) is never paid. Money comes only from adding value.",
+    "The test for a paid job: would we pay someone outside the family to do this? If the answer is no, it is a family job and it is not paid. Every job in the value jobs list names the outside service it replaces.",
+    "The best paid job is one he finds himself: he spots something that bothers someone, says who it helps, and offers to fix it. That is the 'I found a job' tile. Selling his outgrown toys and running a stand work the same way: a customer decides it is worth paying for.",
+    "Each weekday (Monday to Friday) that a boy gets stars on all of his tiles for the day, one coin lights up in his own row of five. It lights that same evening.",
+    "When he has at least money_week_line coins (4) by Friday night, his Money Weekend opens on the money_days (Saturday and Sunday): a Money jobs tile appears in his column and opens the value jobs.",
+    "The line is four, not five, so one bad evening early in the week does not end his week. Set it to 5 for a strict week.",
+    "Only his own tiles count. The adults' chores and his brother's tiles never open or close his weekend.",
+    "The price is agreed before he starts, from money_tiers_cents: 25 cents for a small help, 50 cents for a big help, 1 dollar for a job we would really have paid for. Harder jobs earn more. Listed jobs carry a suggested tier.",
+    "For 'I found a job', a boy who can explain his idea pitches it and may ask for a tier. A boy who is not ready to pitch picks between two picture cards a grown-up offers.",
+    "He is paid when the person he did it for says it is done right. If it is not right he fixes it. There is no part pay. A grown-up confirms behind the sum, pays in coins on the spot, and the board shows Paid.",
+    "Half of every payment goes in his Save jar and half in his Spend jar (save_percent).",
+    "He can do up to money_jobs_per_day (2) value jobs on a money day. Jobs Mami and Papi pay for are capped per boy at money_weekly_cap_cents (200) a week. Money from a sale or from an outside customer is his and is outside the cap.",
+    "Each boy has his own copy of every listed job, so they never compete for one.",
+    "If he misses the line, the Money jobs tile simply does not appear that weekend. No message, nothing in red. Monday starts a fresh row of five.",
+    "money_jobs_enabled switches Money Weekend off whole."
+  ],
+  "value_jobs": [
+    {
+      "id": "vj-carwash",
+      "kind": "adding",
+      "title": "Wash the car by hand: wheels and bumpers",
+      "short": "Wash the car",
+      "pic": "🚙",
+      "cents": 100,
+      "instead_of": "a car wash",
+      "note": "With a grown-up"
+    },
+    {
+      "id": "vj-car-inside",
+      "kind": "adding",
+      "title": "Dust-bust the car seats and floor mats",
+      "short": "Clean car inside",
+      "pic": "🚗",
+      "cents": 50,
+      "instead_of": "a car detailer",
+      "note": "With a grown-up"
+    },
+    {
+      "id": "vj-baseboards",
+      "kind": "adding",
+      "title": "Wipe one room's baseboards with a damp sock",
+      "short": "Baseboards",
+      "pic": "🧦",
+      "cents": 50,
+      "instead_of": "a house cleaner",
+      "note": ""
+    },
+    {
+      "id": "vj-weeds",
+      "kind": "adding",
+      "title": "Fill one cup with courtyard weeds",
+      "short": "Weeds",
+      "pic": "🌿",
+      "cents": 50,
+      "instead_of": "a yard service",
+      "note": "Grown-up outside"
+    },
+    {
+      "id": "vj-glass",
+      "kind": "adding",
+      "title": "Wash the low windows and the glass door, inside",
+      "short": "Low windows",
+      "pic": "💧",
+      "cents": 50,
+      "instead_of": "a window cleaner",
+      "note": "Spray bottle of water and a cloth"
+    },
+    {
+      "id": "vj-work",
+      "kind": "adding",
+      "title": "Help with Mami's or Papi's work: stickers, stacking, carrying",
+      "short": "Help at work",
+      "pic": "📦",
+      "cents": 50,
+      "instead_of": "an assistant",
+      "note": "Per stack, on work for a real customer"
+    },
+    {
+      "id": "vj-handles",
+      "kind": "adding",
+      "title": "Wipe every door handle and light switch you can reach",
+      "short": "Door handles",
+      "pic": "🚪",
+      "cents": 25,
+      "instead_of": "a house cleaner",
+      "note": ""
+    },
+    {
+      "id": "vj-found",
+      "kind": "creating",
+      "title": "I found a job",
+      "short": "I found a job",
+      "pic": "🔍",
+      "cents": null,
+      "instead_of": "",
+      "note": "He says what he found and who it helps. Agree the price before he starts."
+    },
+    {
+      "id": "vj-toys",
+      "kind": "creating",
+      "title": "Sell toys I have outgrown",
+      "short": "Sell my toys",
+      "pic": "💰",
+      "cents": null,
+      "instead_of": "",
+      "note": "He picks them, helps take the pictures and hands them to the buyer. The sale money is his."
+    },
+    {
+      "id": "vj-stand",
+      "kind": "creating",
+      "title": "Lemonade or cookie stand",
+      "short": "Run a stand",
+      "pic": "🍋",
+      "cents": null,
+      "instead_of": "",
+      "note": "With a grown-up. He pays back the supplies first and keeps the profit."
+    }
+  ],
+  "barter": {
+    "credit_formula": "credits = minutes x grit_multiplier (1.5 for grit jobs, otherwise 1.0), rounded to the nearest whole number",
+    "trade_types": {
+      "swap": "One of mine for one of yours, same day or same week. The credit difference goes on the ledger.",
+      "handoff": "You take one of mine. Its full credits go on the ledger in your favor.",
+      "cover_day": "One tap moves all of my jobs for today to you. Every job's credits go on the ledger in your favor."
+    },
+    "rules": [
+      "Nothing moves until the other adult accepts. Either adult can undo an accepted trade while the job is still open.",
+      "A trade lasts for that day or that week only. The rotation carries on afterward.",
+      "Done jobs and jobs already in a trade cannot be offered.",
+      "Water jobs are not traded one visit at a time. The whole Water lane hands off for a full week, with the readings, or not at all.",
+      "Children's tiles are never part of a trade.",
+      "The ledger is capped at 120 credits either way. At the cap, the adult who owes cannot ask for another handoff or cover day until the balance drops.",
+      "A balance is paid down by taking a job (handoff or cover day) in the other direction. No money changes hands.",
+      "The third time in a row the same person hands off the same job, the board says so and adds it to the monthly check-in list.",
+      "The ledger resets to zero at the monthly check-in if both adults tap to agree."
+    ],
+    "misses": [
+      "Daily jobs do not roll over. Unchecked dailies disappear at midnight.",
+      "A weekly job left open on Sunday night is recorded as skipped and shown once in next Sunday's House Hour. It is not added to next week's list.",
+      "A job skipped two cycles in a row is added to the monthly check-in list."
+    ]
+  },
+  "owner_codes": {
+    "<person id>": "Always that person.",
+    "role:cook / role:clean": "The adult holding that role this week.",
+    "water": "settings.water_owner.",
+    "non_water_adult": "The adult who is not settings.water_owner.",
+    "deep:H1 / deep:H2": "Half 1 or half 2 of this week's deep focus list. H1 goes to adult_order[cycle % 2].",
+    "both_adults": "One instance for each adult.",
+    "each_kid": "One instance for each child.",
+    "kidrole:table / kidrole:caly": "The child holding that family job this week.",
+    "kids_together": "One shared tile for both children."
+  },
+  "chores": [
+    {
+      "id": "d-morning-weekday",
+      "title": "Morning reset",
+      "detail": "Unload the dishwasher, load the breakfast dishes, wipe the counters, start today's laundry load, feed Caly and refill her water.",
+      "area": "kitchen",
+      "cadence": "daily",
+      "owner": "william",
+      "minutes": 15,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Morning reset"
+    },
+    {
+      "id": "d-morning-weekend",
+      "title": "Morning reset",
+      "detail": "Unload the dishwasher, load the breakfast dishes, wipe the counters, feed Caly and refill her water.",
+      "area": "kitchen",
+      "cadence": "daily",
+      "owner": "xochitl",
+      "minutes": 15,
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Morning reset"
+    },
+    {
+      "id": "d-cook",
+      "title": "Cook dinner",
+      "detail": "Dinner on the table. Thursday is soccer night, so plan the quick meal there.",
+      "area": "kitchen",
+      "cadence": "daily",
+      "owner": "role:cook",
+      "minutes": 40,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Cook dinner"
+    },
+    {
+      "id": "d-caly-dinner",
+      "title": "Feed Caly dinner",
+      "detail": "With this week's Caly's Chef while the cook finishes dinner. The boys step back while she eats.",
+      "area": "dog",
+      "cadence": "daily",
+      "owner": "role:clean",
+      "minutes": 5,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Feed Caly"
+    },
+    {
+      "id": "d-caly-water",
+      "title": "Change Caly's water",
+      "detail": "Empty the bowl, rinse it and refill it with fresh water. It comes round three days after it was last done and stays on the list until someone does it.",
+      "area": "dog",
+      "cadence": "every_days",
+      "every": 3,
+      "owner": "role:clean",
+      "minutes": 3,
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Caly's water"
+    },
+    {
+      "id": "d-walk",
+      "title": "After-dinner walk with Caly and the boys",
+      "detail": "Out the door while the kitchen gets closed. No walk Thursday (soccer) or Sunday (family hike).",
+      "area": "dog",
+      "cadence": "daily",
+      "owner": "role:cook",
+      "minutes": 20,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "fri",
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Walk Caly + boys"
+    },
+    {
+      "id": "d-close",
+      "title": "Kitchen close",
+      "detail": "Clear the table, load and run the dishwasher, hand-wash the pots, wipe counters, stove and table, sweep the kitchen floor, take the kitchen trash out if it is full.",
+      "area": "kitchen",
+      "cadence": "daily",
+      "owner": "role:clean",
+      "minutes": 25,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Kitchen close"
+    },
+    {
+      "id": "d-laundry-shared",
+      "title": "Finish the shared laundry load",
+      "detail": "Dryer, fold, put away. Monday: the boys' clothes. Wednesday: towels. Friday: the boys' clothes and soccer gear.",
+      "area": "laundry",
+      "cadence": "daily",
+      "owner": "role:clean",
+      "minutes": 15,
+      "days": [
+        "mon",
+        "wed",
+        "fri"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Finish laundry"
+    },
+    {
+      "id": "d-laundry-william",
+      "title": "Your own clothes",
+      "detail": "Dryer, fold, put away. The load starts in the morning reset.",
+      "area": "laundry",
+      "cadence": "daily",
+      "owner": "william",
+      "minutes": 15,
+      "days": [
+        "tue"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "My laundry"
+    },
+    {
+      "id": "d-laundry-xochitl",
+      "title": "Your own clothes",
+      "detail": "Dryer, fold, put away. The load starts in the morning reset.",
+      "area": "laundry",
+      "cadence": "daily",
+      "owner": "xochitl",
+      "minutes": 15,
+      "days": [
+        "thu"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "My laundry"
+    },
+    {
+      "id": "d-yard-pickup",
+      "title": "Yard pickup after Caly",
+      "detail": "Bag it and bin it before the boys play outside.",
+      "area": "yard",
+      "cadence": "daily",
+      "owner": "role:clean",
+      "minutes": 5,
+      "days": [
+        "mon",
+        "wed",
+        "fri"
+      ],
+      "grit": true,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Yard pickup"
+    },
+    {
+      "id": "d-bins-out",
+      "title": "Trash bin to the curb tonight",
+      "detail": "Pickup is early the next morning. Empty the kitchen and bathroom trash into the bin first.",
+      "area": "whole_house",
+      "cadence": "daily",
+      "owner": "role:clean",
+      "minutes": 5,
+      "days": [
+        "@trash_eve"
+      ],
+      "owner_swim": "non_water_adult",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Trash to curb"
+    },
+    {
+      "id": "d-recycling-out",
+      "title": "Recycling bin to the curb too",
+      "detail": "Recycling is picked up every other week. This row only appears on the nights it goes out.",
+      "area": "whole_house",
+      "cadence": "daily",
+      "owner": "role:clean",
+      "minutes": 2,
+      "days": [
+        "@recycling_eve"
+      ],
+      "owner_swim": "non_water_adult",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Recycling to curb"
+    },
+    {
+      "id": "d-bins-in",
+      "title": "Bins back in",
+      "detail": "After the morning pickup.",
+      "area": "whole_house",
+      "cadence": "daily",
+      "owner": "role:clean",
+      "minutes": 2,
+      "days": [
+        "@trash_day"
+      ],
+      "owner_swim": "non_water_adult",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": false,
+      "short": "Bins back in"
+    },
+    {
+      "id": "w-kitchen",
+      "title": "Kitchen detail",
+      "detail": "Wipe appliance fronts and handles, clean inside the microwave, scrub the sink and faucet, spot-wipe cabinet fronts, mop the kitchen floor.",
+      "area": "kitchen",
+      "cadence": "weekly",
+      "owner": "role:cook",
+      "minutes": 30,
+      "days": [
+        "mon"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Kitchen detail"
+    },
+    {
+      "id": "w-dining-hall",
+      "title": "Dining room and hallway",
+      "detail": "Wipe the dining table and chairs, dust, vacuum and mop both floors, wipe hallway door handles and light switches.",
+      "area": "dining",
+      "cadence": "weekly",
+      "owner": "role:cook",
+      "minutes": 25,
+      "days": [
+        "tue"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Dining + hallway"
+    },
+    {
+      "id": "w-living",
+      "title": "Living room",
+      "detail": "Dust surfaces and electronics, vacuum the floor and under the sofa cushions, fold blankets, spot-clean the glass.",
+      "area": "living",
+      "cadence": "weekly",
+      "owner": "role:cook",
+      "minutes": 25,
+      "days": [
+        "wed"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Living room"
+    },
+    {
+      "id": "w-courtyard",
+      "title": "Courtyard, front entry and front yard",
+      "detail": "Sweep the courtyard and entry, shake out the mats, wipe the front door and handle, water the pots, pull the obvious weeds out front.",
+      "area": "courtyard",
+      "cadence": "weekly",
+      "owner": "role:cook",
+      "minutes": 20,
+      "days": [
+        "thu"
+      ],
+      "owner_swim": "non_water_adult",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Courtyard + front"
+    },
+    {
+      "id": "w-hall-bath",
+      "title": "Hall bathroom",
+      "detail": "Toilet, sink and counter, mirror, tub and shower, floor. Empty the trash, restock paper.",
+      "area": "bathrooms",
+      "cadence": "weekly",
+      "owner": "role:clean",
+      "minutes": 25,
+      "days": [
+        "mon"
+      ],
+      "grit": true,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Hall bathroom"
+    },
+    {
+      "id": "w-boys-room",
+      "title": "Boys' bedroom(s)",
+      "detail": "Tidy with the boys, dust, vacuum, empty the hamper into the laundry room.",
+      "area": "bedrooms",
+      "cadence": "weekly",
+      "owner": "role:clean",
+      "minutes": 20,
+      "days": [
+        "tue"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Boys' room"
+    },
+    {
+      "id": "w-master-bath",
+      "title": "Master bathroom",
+      "detail": "Toilet, sinks and counter, mirrors, shower, floor. Empty the trash, restock paper.",
+      "area": "bathrooms",
+      "cadence": "weekly",
+      "owner": "role:clean",
+      "minutes": 25,
+      "days": [
+        "wed"
+      ],
+      "grit": true,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Master bathroom"
+    },
+    {
+      "id": "w-caly-gear",
+      "title": "Wash Caly's bowls and bedding",
+      "detail": "Bedding goes in with or after the Wednesday towel load.",
+      "area": "dog",
+      "cadence": "weekly",
+      "owner": "role:clean",
+      "minutes": 10,
+      "days": [
+        "wed"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Caly's bowls + bed"
+    },
+    {
+      "id": "w-meal-plan",
+      "title": "Meal plan and grocery order for next week",
+      "detail": "You cook next week, so you choose the menu. Clear out the fridge first, then build the list or place the pickup order.",
+      "area": "errands",
+      "cadence": "weekly",
+      "owner": "role:clean",
+      "minutes": 35,
+      "days": [
+        "thu"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Meal plan + order"
+    },
+    {
+      "id": "w-bedrooms",
+      "title": "Master bedroom, spare rooms and laundry room",
+      "detail": "Dust and vacuum the master and spare rooms. Laundry room: wipe the machines, wash the lint screen, sweep and mop.",
+      "area": "bedrooms",
+      "cadence": "weekly",
+      "owner": "role:clean",
+      "minutes": 35,
+      "days": [
+        "fri"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Bedrooms + laundry rm"
+    },
+    {
+      "id": "w-groceries",
+      "title": "Grocery pickup and put away",
+      "detail": "Picks up the order the clean-week adult placed on Thursday. The boys put away the light, unbreakable things.",
+      "area": "errands",
+      "cadence": "weekly",
+      "owner": "xochitl",
+      "minutes": 45,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Grocery pickup"
+    },
+    {
+      "id": "w-patio-yard",
+      "title": "Back patio and backyard",
+      "detail": "Sweep the patio, wipe the table and chairs, pick up yard toys, yard pickup after Caly, pull the obvious weeds, water.",
+      "area": "patio",
+      "cadence": "weekly",
+      "owner": "role:clean",
+      "minutes": 35,
+      "days": [
+        "sat"
+      ],
+      "owner_swim": "non_water_adult",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Patio + backyard"
+    },
+    {
+      "id": "w-sheets",
+      "title": "Sheets and towels",
+      "detail": "Strip the beds, wash, remake: the master bed every week, the boys' beds every other week. Fresh towels and bath mats out. The boys are bed helpers.",
+      "area": "bedrooms",
+      "cadence": "weekly",
+      "owner": "xochitl",
+      "minutes": 35,
+      "days": [
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Sheets + towels"
+    },
+    {
+      "id": "wt-pool-winter",
+      "title": "Pool winter check",
+      "detail": "Refill the chlorine tab floater, empty the skimmer and pump baskets, check the water level, the filter pressure and the pump timer.",
+      "area": "pool",
+      "cadence": "weekly",
+      "owner": "water",
+      "minutes": 10,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=winter_hold"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Pool winter check"
+    },
+    {
+      "id": "wt-pool-winter-4w",
+      "title": "Pool monthly check (winter)",
+      "detail": "Full test and log the readings, drop in a fresh mosquito dunk, backwash and recharge the DE if pressure is 8 to 10 psi over clean.",
+      "area": "pool",
+      "cadence": "every_4_weeks",
+      "owner": "water",
+      "minutes": 20,
+      "days": [
+        "sat"
+      ],
+      "cycle_week": 4,
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=winter_hold"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Pool monthly check"
+    },
+    {
+      "id": "wt-freeze",
+      "title": "Freeze watch",
+      "detail": "When the forecast low is 34 F or below, run the pool pump through the night, with the valves set so water also moves through the hot tub lines.",
+      "area": "pool",
+      "cadence": "event",
+      "owner": "water",
+      "minutes": 2,
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=winter_hold"
+      ],
+      "tradeable": false,
+      "on_calendar": false,
+      "short": "Freeze watch"
+    },
+    {
+      "id": "wt-pool-check",
+      "title": "Pool check",
+      "detail": "Test chlorine and pH, dose liquid chlorine or acid, skim, empty the skimmer basket.",
+      "area": "pool",
+      "cadence": "daily",
+      "owner": "water",
+      "minutes": 10,
+      "days": [
+        "mon",
+        "wed",
+        "fri"
+      ],
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=swim"
+      ],
+      "tradeable": false,
+      "on_calendar": false,
+      "short": "Pool check"
+    },
+    {
+      "id": "wt-pool-weekly",
+      "title": "Pool weekly care",
+      "detail": "Brush the walls, steps and tile line, vacuum, empty the pump basket, check the water level and the filter pressure.",
+      "area": "pool",
+      "cadence": "weekly",
+      "owner": "water",
+      "minutes": 45,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=swim"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Pool weekly care"
+    },
+    {
+      "id": "wt-pool-swim-4w",
+      "title": "Pool monthly care (swim season)",
+      "detail": "Full test and log the readings, backwash and recharge the DE if pressure is 8 to 10 psi over clean, scrub the tile line, hose the deck.",
+      "area": "pool",
+      "cadence": "every_4_weeks",
+      "owner": "water",
+      "minutes": 30,
+      "days": [
+        "sat"
+      ],
+      "cycle_week": 4,
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=swim"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Pool monthly care"
+    },
+    {
+      "id": "wt-tub-winter",
+      "title": "Hot tub winter check",
+      "detail": "Skim it, check its water level, and confirm water is moving through it so its lines never sit still.",
+      "area": "hot_tub",
+      "cadence": "weekly",
+      "owner": "water",
+      "minutes": 5,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=winter_hold",
+        "hot_tub.enabled"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Hot tub check"
+    },
+    {
+      "id": "wt-tub-swim",
+      "title": "Hot tub care",
+      "detail": "Brush the seats, steps and walls, wipe the waterline, skim, and confirm water is circulating through it so it turns over with the pool's.",
+      "area": "hot_tub",
+      "cadence": "weekly",
+      "owner": "water",
+      "minutes": 10,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "pool.mode=swim",
+        "hot_tub.enabled"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Hot tub care"
+    },
+    {
+      "id": "wt-tub-after",
+      "title": "After a soak",
+      "detail": "If the valves were switched to heat the hot tub by itself, set them back so its water mixes back in and gets filtered and chlorinated with the pool.",
+      "area": "hot_tub",
+      "cadence": "event",
+      "owner": "water",
+      "minutes": 2,
+      "grit": false,
+      "requires": [
+        "pool.enabled",
+        "hot_tub.enabled"
+      ],
+      "tradeable": false,
+      "on_calendar": false,
+      "short": "After a soak"
+    },
+    {
+      "id": "wt-safety",
+      "title": "Pool and hot tub safety check",
+      "detail": "Gate latches close and lock by themselves, door alarms work, rescue hook and float are in place.",
+      "area": "pool",
+      "cadence": "every_4_weeks",
+      "owner": "water",
+      "minutes": 5,
+      "days": [
+        "sat"
+      ],
+      "cycle_week": 4,
+      "grit": false,
+      "requires": [
+        "pool.enabled"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Pool safety check"
+    },
+    {
+      "id": "m-kitchen-1",
+      "title": "Kitchen deep clean, part 1",
+      "detail": "Oven interior and stovetop, degrease the range hood filter, microwave deep clean, wipe the small appliances.",
+      "area": "kitchen",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H1",
+      "minutes": 40,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 1,
+      "grit": true,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: oven + hood"
+    },
+    {
+      "id": "m-kitchen-2",
+      "title": "Kitchen deep clean, part 2",
+      "detail": "Fridge and freezer shelves and drawers, toss what is expired, dishwasher filter and cleaning cycle, disposal, pantry check, cabinet fronts, wash the kitchen trash can.",
+      "area": "kitchen",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H2",
+      "minutes": 40,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 1,
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: fridge + pantry"
+    },
+    {
+      "id": "m-bath-1",
+      "title": "Bathrooms deep clean",
+      "detail": "Descale the shower glass, tile and fixtures (hard water), scrub the grout, wash the liners and curtains, clear the drains.",
+      "area": "bathrooms",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H1",
+      "minutes": 40,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 2,
+      "grit": true,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: showers + grout"
+    },
+    {
+      "id": "m-bath-2",
+      "title": "Laundry and bathroom upkeep",
+      "detail": "Washer cleaning cycle and door gasket, dryer lint path, exhaust fan covers, tidy and restock the vanity drawers, wash the bath mats, toothbrush holders and trash cans.",
+      "area": "laundry",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H2",
+      "minutes": 35,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 2,
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: laundry + fans"
+    },
+    {
+      "id": "m-rooms-1",
+      "title": "High dusting, every room",
+      "detail": "Ceiling fans, vents, light fixtures, blinds, window sills, door frames.",
+      "area": "whole_house",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H1",
+      "minutes": 40,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 3,
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: high dusting"
+    },
+    {
+      "id": "m-rooms-2",
+      "title": "Low and hidden, every room",
+      "detail": "Baseboards, under the beds and furniture, deep-vacuum the sofa, swap the toy rotation set and wipe the toys, ten-minute closet purge into the outgrown-clothes bag.",
+      "area": "whole_house",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H2",
+      "minutes": 40,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 3,
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: low + hidden"
+    },
+    {
+      "id": "m-systems-1",
+      "title": "House systems",
+      "detail": "Check or replace the HVAC filter, test smoke and CO alarms, clean the slider and window tracks, inside glass, wipe interior doors, handles and switch plates.",
+      "area": "whole_house",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H1",
+      "minutes": 35,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 4,
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: filter + alarms"
+    },
+    {
+      "id": "m-systems-2",
+      "title": "Outside and cars",
+      "detail": "Wash the patio furniture, hose down the courtyard, wash the doormats, vacuum and wipe both car interiors, Caly's monthly preventive, brush and nail check.",
+      "area": "patio",
+      "cadence": "every_4_weeks",
+      "owner": "deep:H2",
+      "minutes": 35,
+      "days": [
+        "sun"
+      ],
+      "cycle_week": 4,
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Deep: patio + cars"
+    },
+    {
+      "id": "m-bins-rinse",
+      "title": "Rinse the empty bins",
+      "detail": "Hose out and drain both bins after pickup, the one time they are empty.",
+      "area": "whole_house",
+      "cadence": "every_4_weeks",
+      "owner": "role:clean",
+      "minutes": 10,
+      "days": [
+        "@trash_day"
+      ],
+      "cycle_week": 4,
+      "owner_swim": "non_water_adult",
+      "grit": true,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Rinse the bins"
+    },
+    {
+      "id": "s-mattress",
+      "title": "Rotate the mattresses, wash pillows and duvets",
+      "detail": "All beds.",
+      "area": "bedrooms",
+      "cadence": "every_13_weeks",
+      "owner": "role:clean",
+      "minutes": 30,
+      "days": [
+        "sun"
+      ],
+      "anchor": "2027-02-07",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Rotate mattresses"
+    },
+    {
+      "id": "s-fridge-coils",
+      "title": "Fridge coils and behind the appliances",
+      "detail": "Pull out, vacuum the coils, clean the floor behind and under.",
+      "area": "kitchen",
+      "cadence": "every_26_weeks",
+      "owner": "role:cook",
+      "minutes": 30,
+      "days": [
+        "sun"
+      ],
+      "anchor": "2027-03-07",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Fridge coils"
+    },
+    {
+      "id": "s-dryer-vent",
+      "title": "Dryer vent clean-out",
+      "detail": "Vent hose and the outside flap, full length.",
+      "area": "laundry",
+      "cadence": "every_26_weeks",
+      "owner": "role:clean",
+      "minutes": 30,
+      "days": [
+        "sun"
+      ],
+      "anchor": "2027-03-21",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Dryer vent"
+    },
+    {
+      "id": "s-windows",
+      "title": "Outside windows and screens",
+      "detail": "Both adults, split front and back.",
+      "area": "whole_house",
+      "cadence": "every_26_weeks",
+      "owner": "both_adults",
+      "minutes": 45,
+      "days": [
+        "sun"
+      ],
+      "anchor": "2027-04-11",
+      "grit": false,
+      "requires": [],
+      "tradeable": true,
+      "on_calendar": true,
+      "short": "Outside windows"
+    },
+    {
+      "id": "s-pool-open",
+      "title": "Pool opening",
+      "detail": "After the resurfacing project: start up per the coating maker's instructions, clean the DE filter grids, then switch pool.mode to swim.",
+      "area": "pool",
+      "cadence": "yearly",
+      "owner": "water",
+      "minutes": 90,
+      "anchor": "2027-04-24",
+      "grit": false,
+      "requires": [
+        "pool.enabled"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Open the pool"
+    },
+    {
+      "id": "s-pool-close",
+      "title": "Pool winter hold",
+      "detail": "Balance the water, set the pump timer for winter, start the tab floater, then switch pool.mode to winter_hold.",
+      "area": "pool",
+      "cadence": "yearly",
+      "owner": "water",
+      "minutes": 45,
+      "anchor": "2027-10-30",
+      "grit": false,
+      "requires": [
+        "pool.enabled"
+      ],
+      "tradeable": false,
+      "on_calendar": true,
+      "short": "Pool to winter hold"
+    },
+    {
+      "id": "k-bed",
+      "title": "Blanket up, pillow on top",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "daily",
+      "owner": "each_kid",
+      "minutes": 2,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🛏️",
+        "routine": "Morning",
+        "note": ""
+      },
+      "short": "Bed"
+    },
+    {
+      "id": "k-clothes",
+      "title": "PJs away, dirty clothes in the hamper",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "daily",
+      "owner": "each_kid",
+      "minutes": 2,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "👕",
+        "routine": "Morning",
+        "note": ""
+      },
+      "short": "Clothes"
+    },
+    {
+      "id": "k-plate",
+      "title": "My plate to the counter",
+      "detail": "",
+      "area": "kitchen",
+      "cadence": "daily",
+      "owner": "each_kid",
+      "minutes": 1,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🍽️",
+        "routine": "After dinner",
+        "note": ""
+      },
+      "short": "Plate"
+    },
+    {
+      "id": "k-books",
+      "title": "Books back on the shelf",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "daily",
+      "owner": "each_kid",
+      "minutes": 2,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "📚",
+        "routine": "Before bed",
+        "note": ""
+      },
+      "short": "Books"
+    },
+    {
+      "id": "kr-table",
+      "title": "Napkins and silverware on the table",
+      "detail": "",
+      "area": "dining",
+      "cadence": "daily",
+      "owner": "kidrole:table",
+      "minutes": 3,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🍴",
+        "routine": "Before dinner",
+        "note": "No sharp knives"
+      },
+      "short": "Set table"
+    },
+    {
+      "id": "kr-caly",
+      "title": "Scoop Caly's dinner",
+      "detail": "",
+      "area": "dog",
+      "cadence": "daily",
+      "owner": "kidrole:caly",
+      "minutes": 3,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🐶",
+        "routine": "Before dinner",
+        "note": "With a grown-up. Step back while she eats."
+      },
+      "short": "Caly's dinner"
+    },
+    {
+      "id": "kt-toys",
+      "title": "Five-minute toy pickup to music",
+      "detail": "",
+      "area": "living",
+      "cadence": "daily",
+      "owner": "kids_together",
+      "minutes": 5,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🎵",
+        "routine": "Before bed",
+        "note": ""
+      },
+      "short": "Toy pickup"
+    },
+    {
+      "id": "kt-groceries",
+      "title": "Put away the light groceries",
+      "detail": "",
+      "area": "kitchen",
+      "cadence": "weekly",
+      "owner": "kids_together",
+      "minutes": 5,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🛒",
+        "routine": "",
+        "note": "Unbreakable things only"
+      },
+      "short": "Groceries"
+    },
+    {
+      "id": "kt-beds",
+      "title": "Bed helpers: carry pillows, pull up blankets",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "weekly",
+      "owner": "kids_together",
+      "minutes": 5,
+      "days": [
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🛌",
+        "routine": "",
+        "note": "After the sheets are changed"
+      },
+      "short": "Bed helpers"
+    },
+    {
+      "id": "kw-wipe",
+      "title": "Wipe the table and low cabinets",
+      "detail": "",
+      "area": "kitchen",
+      "cadence": "weekly",
+      "owner": "kidrole:table",
+      "minutes": 5,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🧽",
+        "routine": "",
+        "note": "Damp cloth, water only"
+      },
+      "short": "Wipe table"
+    },
+    {
+      "id": "kw-plants",
+      "title": "Water the plants",
+      "detail": "",
+      "area": "living",
+      "cadence": "weekly",
+      "owner": "kidrole:table",
+      "minutes": 5,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🌱",
+        "routine": "",
+        "note": "Small cup"
+      },
+      "short": "Plants"
+    },
+    {
+      "id": "kw-trash",
+      "title": "Small trash bags to the big bin",
+      "detail": "",
+      "area": "whole_house",
+      "cadence": "weekly",
+      "owner": "kidrole:table",
+      "minutes": 5,
+      "days": [
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🗑️",
+        "routine": "",
+        "note": "With a grown-up"
+      },
+      "short": "Trash"
+    },
+    {
+      "id": "kw-socks",
+      "title": "Match the socks",
+      "detail": "",
+      "area": "laundry",
+      "cadence": "weekly",
+      "owner": "kidrole:caly",
+      "minutes": 5,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🧦",
+        "routine": "",
+        "note": ""
+      },
+      "short": "Socks"
+    },
+    {
+      "id": "kw-dust",
+      "title": "Dust the low shelves",
+      "detail": "",
+      "area": "living",
+      "cadence": "weekly",
+      "owner": "kidrole:caly",
+      "minutes": 5,
+      "days": [
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "✨",
+        "routine": "",
+        "note": ""
+      },
+      "short": "Dust"
+    },
+    {
+      "id": "kw-washer",
+      "title": "Push the laundry into the washer",
+      "detail": "",
+      "area": "laundry",
+      "cadence": "weekly",
+      "owner": "kidrole:caly",
+      "minutes": 5,
+      "days": [
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🧺",
+        "routine": "",
+        "note": "No detergent"
+      },
+      "short": "Washer"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "chore-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "http_ece": "^1.2.3",
+    "wrangler": "^4"
+  }
+}
