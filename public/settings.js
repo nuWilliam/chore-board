@@ -231,7 +231,7 @@
 
     var who = [field('Whose job', select(c.owner, ownerOptions(), function (v) {
       c.owner = v;
-      if (forKids(v)) { c.kid = c.kid || { pic: '⭐', routine: '', note: '' }; c.tradeable = false; delete c.owner_swim; }
+      if (forKids(v)) { c.kid = c.kid || { pic: '⭐', routine: '', note: '', steps: [] }; c.tradeable = false; delete c.owner_swim; delete c.with_kids; }
       else delete c.kid;
       redraw();
     }))];
@@ -239,6 +239,8 @@
       who.push(field('Picture (one emoji)', text(c.kid, 'pic')));
       who.push(field('Part of the day', select(c.kid.routine || '', ROUTINES, function (v) { c.kid.routine = v; })));
       who.push(field('Note for the grown-up', text(c.kid, 'note'), true));
+      c.kid.steps = c.kid.steps || [];
+      who.push(field('What to do, one step per line, each starting with a picture', lines(c.kid.steps), true));
     } else {
       who.push(field('In swim season instead', select(c.owner_swim || '', [['', 'The same person']].concat(ownerOptions().filter(function (o) { return !forKids(o[0]); })), function (v) {
         if (v) c.owner_swim = v; else delete c.owner_swim;
@@ -249,6 +251,7 @@
     return el('div', {}, [
       el('div', { 'class': 'fields' }, [field('Name', text(c, 'title')), field('Short name for the board', text(c, 'short')), field('Minutes', number(c, 'minutes', 0))].concat(when, who)),
       c.kid ? null : el('div', { 'class': 'days' }, [
+        check('Done with the boys (shaded on the list)', Boolean(c.with_kids), function (on) { c.with_kids = on; }),
         check('A gritty job (counts for more in a trade)', Boolean(c.grit), function (on) { c.grit = on; }),
         check('Can be traded', c.tradeable !== false, function (on) { c.tradeable = on; }),
         check('Show on the calendar', Boolean(c.on_calendar), function (on) { c.on_calendar = on; }),

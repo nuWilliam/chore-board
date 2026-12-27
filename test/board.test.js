@@ -65,3 +65,13 @@ test('one list: a weekly job not done on its day stays on the list, and none sho
   monday.filter((r) => r.repeat === 'Weekly').forEach((r) => assert.ok(friday.some((f) => f.id === r.id && f.period === r.period && f.state === 'open')));
   assert.ok(friday.every((r) => r.due <= '2027-01-08'));
 });
+
+test('jobs done with the boys are marked, and every tile says what to do', () => {
+  const state = buildToday(config, '2027-01-05', nothing());
+  const shared = state.columns.filter((c) => c.kind === 'adult').reduce((all, c) => all.concat(c.rows), []).filter((r) => r.withKids);
+  assert.ok(shared.some((r) => r.id === 'd-walk') && shared.some((r) => r.id === 'd-caly-dinner'));
+  config.chores.filter((chore) => chore.kid).forEach((chore) => {
+    assert.ok(chore.kid.steps.length >= 2, chore.id);
+    chore.kid.steps.forEach((step) => assert.ok(step.indexOf(' ') > 0, chore.id));
+  });
+});

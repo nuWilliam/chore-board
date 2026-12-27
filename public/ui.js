@@ -66,15 +66,24 @@ var UI = (function () {
     toastTimer = setTimeout(function () { root.innerHTML = ''; }, 5000);
   }
 
-  // One sheet at a time, over the page. build(panel, close) fills it in.
-  function sheet(title, build) {
+  // One sheet at a time, over the page. build(panel, close) fills it in, and may return a
+  // function to run when the sheet closes. look "how" is the boys' sheet: a small X to close.
+  function sheet(title, build, look) {
     var root = document.getElementById('sheet-root');
     var panel = el('div', { 'class': 'panel', role: 'dialog', 'aria-label': title });
-    function close() { root.innerHTML = ''; }
+    var tidy = null;
+    function close() {
+      root.innerHTML = '';
+      if (tidy) tidy();
+      tidy = null;
+    }
     root.innerHTML = '';
-    panel.appendChild(el('div', { 'class': 'panel-head' }, [el('h2', { text: title }), button('quiet close', 'Close', close)]));
-    build(panel, close);
-    root.appendChild(el('div', { 'class': 'backdrop', on: { click: function (event) { if (event.target === event.currentTarget) close(); } } }, [panel]));
+    panel.appendChild(el('div', { 'class': 'panel-head' }, [
+      el('h2', { text: title }),
+      look === 'how' ? el('button', { type: 'button', 'class': 'quiet close', 'aria-label': 'Close', text: '✕', on: { click: close } }) : button('quiet close', 'Close', close)
+    ]));
+    tidy = build(panel, close) || null;
+    root.appendChild(el('div', { 'class': 'backdrop' + (look ? ' ' + look : ''), on: { click: function (event) { if (event.target === event.currentTarget) close(); } } }, [panel]));
     return close;
   }
   function sheetOpen() {

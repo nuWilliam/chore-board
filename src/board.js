@@ -84,9 +84,10 @@ export function buildToday(config, date, data) {
       asked: asked[key] || null,
       tradeable: chore.tradeable !== false && !chore.kid,
       water: chore.owner === 'water',
-      repeat: repeatOf(chore)
+      repeat: repeatOf(chore),
+      withKids: Boolean(chore.with_kids)
     };
-    if (chore.kid) made.kid = { pic: chore.kid.pic, routine: chore.kid.routine || '', note: chore.kid.note || '' };
+    if (chore.kid) made.kid = { pic: chore.kid.pic, routine: chore.kid.routine || '', note: chore.kid.note || '', steps: chore.kid.steps || [] };
     return made;
   }
 

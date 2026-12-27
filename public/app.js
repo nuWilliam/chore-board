@@ -135,9 +135,10 @@
   function adultRow(row) {
     var done = row.state === 'done';
     var tags = [row.minutes + ' min'];
+    if (row.withKids) tags.push('With the boys');
     if (row.from) tags.push('From ' + nameOf(row.from));
     if (row.asked) tags.push('Trade asked');
-    return el('div', { 'class': 'row' + (done ? ' done' : '') }, [
+    return el('div', { 'class': 'row' + (done ? ' done' : '') + (row.withKids ? ' withkids' : '') }, [
       el('button', { type: 'button', 'class': 'tick', 'aria-pressed': done ? 'true' : 'false', 'aria-label': row.title, on: { click: function () { mark([row], done ? 'open' : 'done'); } } }, [box()]),
       el('button', { type: 'button', 'class': 'what', on: { click: function () { detailSheet(row); } } }, [
         el('span', { 'class': 'short', text: row.short }),
@@ -147,6 +148,7 @@
   }
 
   // One list: everyday jobs first, then the weekly ones, which keep their check mark all week.
+  // Jobs done with the boys are shaded so they stand apart from a grown-up's own.
   function adultColumn(c) {
     return el('section', { 'class': 'col adult', style: colours(c) }, [
       el('header', { 'class': 'colhead' }, [
@@ -205,9 +207,48 @@
     });
   }
 
-  function tile(t, wide) {
+  // What a boy sees when he touches a job: the picture, what to do in small steps that take
+  // turns to bounce, a button to hear it read out, a big green check for done and a small X.
+  function say(text) {
+    var words = new window.SpeechSynthesisUtterance(text);
+    words.rate = 0.9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(words);
+  }
+  function howSheet(t, owner) {
+    var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    UI.sheet(t.title, function (panel, close) {
+      var steps = t.kid.steps.map(function (step, n) {
+        var gap = step.indexOf(' ');
+        return el('li', {}, [
+          el('span', { 'class': 'pic', 'aria-hidden': 'true', style: 'animation-delay:' + (n * 1.2) + 's;animation-duration:' + (t.kid.steps.length * 1.2) + 's', text: step.slice(0, gap) }),
+          el('span', { text: step.slice(gap + 1) })
+        ]);
+      });
+      var spoken = t.title + '. ' + t.kid.steps.map(function (step) { return step.slice(step.indexOf(' ') + 1); }).join('. ') + '.';
+      var ending;
+      if (t.state === 'star') {
+        ending = [el('p', { 'class': 'result', text: '⭐ You did it!' }), button('quiet', 'Take the star back', function () { close(); takeBack(t); })];
+      } else if (t.state === 'waiting') {
+        ending = [el('p', { 'class': 'result', text: '👋 Show a grown-up' }), button('quiet', 'Not done yet', function () { close(); mark([t], 'open'); })];
+      } else {
+        ending = [el('button', { type: 'button', 'class': 'did', 'aria-label': 'I did it', on: { click: function () { close(); tapTile(t); } } }, [box()]), el('p', { 'class': 'result', text: 'I did it!' })];
+      }
+      if (owner) panel.style.cssText = colours(owner);
+      [
+        el('div', { 'class': 'bigpic', 'aria-hidden': 'true', text: t.kid.pic }),
+        steps.length ? el('ol', { 'class': 'steps' }, steps) : null,
+        t.kid.note ? el('p', { 'class': 'note', text: t.kid.note }) : null,
+        canSpeak ? button('quiet hear', '🔊 Read it to me', function () { say(spoken); }) : null,
+        el('div', { 'class': 'ending' }, ending)
+      ].forEach(function (node) { if (node) panel.appendChild(node); });
+      return canSpeak ? function () { window.speechSynthesis.cancel(); } : null;
+    }, 'how');
+  }
+
+  function tile(t, wide, owner) {
     var waiting = t.state === 'waiting';
-    return el('button', { type: 'button', 'class': 'tile' + (wide ? ' wide' : '') + (waiting ? ' waiting' : ''), 'aria-label': t.title + (waiting ? ', waiting for a grown-up' : ''), on: { click: function () { tapTile(t); } } }, [
+    return el('button', { type: 'button', 'class': 'tile' + (wide ? ' wide' : '') + (waiting ? ' waiting' : ''), 'aria-label': t.title + (waiting ? ', waiting for a grown-up' : ''), on: { click: function () { howSheet(t, owner); } } }, [
       el('span', { 'class': 'pic', 'aria-hidden': 'true', text: t.kid.pic }),
       el('span', { 'class': 'words' }, [
         el('span', { 'class': 'short', text: t.short }),
@@ -232,7 +273,7 @@
   // and each tile drops down as the one below it earns its star.
   function kidColumn(c) {
     var p = parts(c.tiles);
-    var stack = p.open.map(function (t) { return tile(t, false); });
+    var stack = p.open.map(function (t) { return tile(t, false, c); });
     if (p.waiting.length) stack.push(button('ok', 'Grown-up OK', function () { approve(c.name, p.waiting); }));
     return el('section', { 'class': 'col kid', style: colours(c) }, [
       el('header', { 'class': 'colhead' }, [
@@ -248,7 +289,7 @@
   function togetherTiles() {
     var p = parts(S.state.together);
     var names = ofKind('kid').map(function (c) { return c.name; }).join(' and ');
-    var nodes = p.open.map(function (t) { return tile(t, true); });
+    var nodes = p.open.map(function (t) { return tile(t, true, null); });
     if (p.waiting.length) nodes.push(button('ok', 'Grown-up OK', function () { approve(names, p.waiting); }));
     return el('div', { 'class': 'together' }, nodes);
   }
@@ -292,12 +333,10 @@
     jarButton.appendChild(el('span', { text: j.full ? 'Full!' : j.count + ' of ' + j.goal }));
     return jarButton;
   }
-  function card(t, fresh) {
+  function card(t, fresh, owner) {
     var state = t.state === 'star' ? ' starred' : (t.state === 'waiting' ? ' waiting' : '');
     var status = t.state === 'star' ? 'Done!' : (t.state === 'waiting' ? 'Show a grown-up' : (t.slot === 'kids' ? 'Together' : t.kid.note));
-    return el('button', { type: 'button', 'class': 'card' + state + (fresh ? ' fresh' : ''), 'aria-label': t.title + (state ? ',' + state : ''), on: { click: function () {
-      if (t.state === 'star') takeBack(t); else tapTile(t);
-    } } }, [
+    return el('button', { type: 'button', 'class': 'card' + state + (fresh ? ' fresh' : ''), 'aria-label': t.title + (state ? ',' + state : ''), on: { click: function () { howSheet(t, owner); } } }, [
       el('span', { 'class': 'pic', 'aria-hidden': 'true', text: t.kid.pic }),
       t.state === 'star' ? el('i', { 'aria-hidden': 'true', text: '★' }) : null,
       el('span', { 'class': 'short', text: t.short }),
@@ -337,7 +376,7 @@
       if (!mine.length) return;
       nodes.push(el('section', { 'class': 'part' }, [
         el('h3', {}, [el('span', { 'aria-hidden': 'true', text: part[1] + ' ' }), part[2]]),
-        el('div', { 'class': 'cards' }, mine.map(function (t) { return card(t, fresh[t.period + '|' + t.id + '|' + t.slot]); }))
+        el('div', { 'class': 'cards' }, mine.map(function (t) { return card(t, fresh[t.period + '|' + t.id + '|' + t.slot], c); }))
       ]));
     });
     if (p.waiting.length) nodes.push(button('ok', 'Grown-up OK (' + plural(p.waiting.length, 'job') + ')', function () { approve(c.name, p.waiting); }));
