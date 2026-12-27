@@ -174,6 +174,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text
 .field input, .field select, .row input, .row select { width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--sunken); }
 .person { display: grid; grid-template-columns: 1fr 5.5rem; grid-gap: 8px; min-width: 0; }
 .row { display: grid; grid-template-columns: 1fr auto; grid-gap: 8px; margin-bottom: 8px; }
+.row.often { grid-template-columns: 1fr 9.5rem auto; }
 .row.kid { grid-template-columns: 4.2rem 1fr auto; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .row.kid .extra { grid-column: 1 / 4; display: grid; grid-template-columns: 1fr; grid-gap: 8px; }
 @media (min-width: 560px) { .row.kid .extra.two { grid-template-columns: 12rem 1fr; } }
@@ -242,8 +243,12 @@ window.onerror = function (message, source, line) {
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+  var CONFIG_VERSION = 3;
+  // Default jobs added after a household may have saved its own list, by the version that brought them in.
+  var ADDED_IN_VERSION = { 3: ['ad5'] };
+
   var DEFAULT_CONFIG = {
-    v: 2,
+    v: CONFIG_VERSION,
     names: { a1: 'Xochitl', a2: 'William', k1: 'Luka', k2: 'Logan' },
     badges: { a1: 'X', a2: 'W', k1: 'LXS', k2: 'LSS' },
     sets: { A: 'Kitchen, floors and front of the house', B: 'Bathrooms, bedrooms, laundry and back of the house' },
@@ -275,6 +280,7 @@ window.onerror = function (message, source, line) {
       { id: 'ad2', g: 'Ad', t: 'Wipe counters, stove and table' },
       { id: 'ad3', g: 'Ad', t: 'Feed the dog and refill her water' },
       { id: 'ad4', g: 'Ad', t: 'Empty the kitchen trash' },
+      { id: 'ad5', g: 'Ad', t: 'Change the dog’s water: empty, rinse and refill the bowl', every: 3 },
       { id: 'aw1', g: 'Aw', t: 'Groceries and the week’s meal plan' },
       { id: 'aw2', g: 'Aw', t: 'Vacuum and mop the kitchen, living areas and hallways' },
       { id: 'aw3', g: 'Aw', t: 'Clear out the fridge and wipe the appliances' },
@@ -387,13 +393,23 @@ window.onerror = function (message, source, line) {
 
   // ---------- Config ----------
 
+  // A saved list keeps its own jobs and gains the default jobs that are newer than it.
+  function choreList(r) {
+    if (!Array.isArray(r.chores)) return DEFAULT_CONFIG.chores;
+    var newer = [];
+    Object.keys(ADDED_IN_VERSION).forEach(function (v) {
+      if (Number(v) > (Number(r.v) || 0)) newer = newer.concat(ADDED_IN_VERSION[v]);
+    });
+    return r.chores.concat(DEFAULT_CONFIG.chores.filter(function (c) { return newer.indexOf(c.id) >= 0; }));
+  }
+
   function normalize(raw) {
     var d = DEFAULT_CONFIG, r = isObject(raw) ? raw : {};
     var names = isObject(r.names) ? r.names : {}, sets = isObject(r.sets) ? r.sets : {};
     var badges = isObject(r.badges) ? r.badges : d.badges;
     function badge(v) { return str(v, '', 3); }
     var cfg = {
-      v: 2,
+      v: CONFIG_VERSION,
       names: { a1: str(names.a1, d.names.a1, 40), a2: str(names.a2, d.names.a2, 40), k1: str(names.k1, d.names.k1, 40), k2: str(names.k2, d.names.k2, 40) },
       badges: { a1: badge(badges.a1), a2: badge(badges.a2), k1: badge(badges.k1), k2: badge(badges.k2) },
       sets: { A: str(sets.A, d.sets.A), B: str(sets.B, d.sets.B) },
@@ -404,7 +420,7 @@ window.onerror = function (message, source, line) {
       chores: []
     };
     var seen = {};
-    (Array.isArray(r.chores) ? r.chores : d.chores).forEach(function (c) {
+    choreList(r).forEach(function (c) {
       if (!c || typeof c.id !== 'string' || !/^[A-Za-z0-9]+$/.test(c.id) || seen[c.id]) return;
       var group = GROUPS[c.g], text = str(c.t, '', 120);
       if (!group || !text) return;
@@ -414,6 +430,10 @@ window.onerror = function (message, source, line) {
         chore.pic = str(c.pic, '⭐', 8);
         chore.when = group.period === 'day' && ROUTINES.indexOf(c.when) >= 0 ? c.when : '';
         chore.note = str(c.note, '');
+      }
+      if (group.kind === 'adult' && group.period === 'day') {
+        var every = Math.floor(Number(c.every));
+        if (every >= 2 && every <= 7) chore.every = every;
       }
       cfg.chores.push(chore);
     });
@@ -489,6 +509,7 @@ window.onerror = function (message, source, line) {
     config: slot(),
     day: slot(),                   // today's check marks and trades
     week: slot(),                  // this week's check marks and trades
+    repeat: slot(),                // the day each every-few-days job was last done
     draft: null,                   // settings being edited, or null
     trade: null,                   // trade being put together: { by, period, give, take }, or null
     gate: null,                    // grown-up question on screen: { title, lines, a, b, options, onPass }, or null
@@ -558,6 +579,23 @@ window.onerror = function (message, source, line) {
   function setMark(s, key, value) { var marks = {}; marks[key] = value; setMarks(s, marks); }
   function toggle(s, key) { setMark(s, key, !isDone(s, key)); }
 
+  // A job with `every` comes round that many days after it was last done, not on fixed dates,
+  // so a late one stays on the list until someone does it. house/repeats holds, per job,
+  // { last: the day it was done, prev: the time before that, kept so a mistaken tap can be undone }.
+  function lastDone(c) { var info = mark(S.repeat, c.id); return isObject(info) ? info : { last: 0, prev: 0 }; }
+  function onToday(c) {
+    if (!c.every) return true;
+    var last = lastDone(c).last;
+    return !last || last === S.today || S.today - last >= c.every;
+  }
+  function jobSlot(p, c) { return c.every ? S.repeat : p.slot; }
+  function jobDone(p, c) { return c.every ? lastDone(c).last === S.today : isDone(p.slot, c.id); }
+  function toggleJob(p, c) {
+    if (!c.every) { toggle(p.slot, c.id); return; }
+    var info = lastDone(c);
+    setMark(S.repeat, c.id, info.last === S.today ? { last: info.prev || 0, prev: 0 } : { last: S.today, prev: info.last || 0 });
+  }
+
   function subscribePeriods() {
     watch(S.day, 'days/' + keyOf(S.today));
     watch(S.week, 'weeks/' + keyOf(weekStart(S.today)));
@@ -566,6 +604,7 @@ window.onerror = function (message, source, line) {
   function start(db, mode) {
     S.db = db; S.mode = mode;
     watch(S.config, 'house/config', function () { if (S.config.exists) S.cfg = normalize(S.config.data); });
+    watch(S.repeat, 'house/repeats');
     subscribePeriods();
     render();
   }
@@ -629,7 +668,7 @@ window.onerror = function (message, source, line) {
     var s = slotOf(period), suffix = period === 'day' ? 'd' : 'w';
     var owner = {}, byId = {}, order = [], inTrade = {}, trades = [];
     ADULTS.forEach(function (who) {
-      choresIn(cfg, rot.sets[who] + suffix).forEach(function (c) { owner[c.id] = who; byId[c.id] = c; order.push(c.id); });
+      choresIn(cfg, rot.sets[who] + suffix).filter(onToday).forEach(function (c) { owner[c.id] = who; byId[c.id] = c; order.push(c.id); });
     });
     var raw = isObject(s.data._swaps) ? s.data._swaps : {};
     Object.keys(raw).sort().forEach(function (id) {
@@ -652,7 +691,7 @@ window.onerror = function (message, source, line) {
   }
 
   function tradable(p, who) {
-    return p.jobs[who].filter(function (j) { return !j.trade && !isDone(p.slot, j.chore.id); });
+    return p.jobs[who].filter(function (j) { return !j.trade && !jobDone(p, j.chore); });
   }
 
   function setTrade(period, id, fields) {
@@ -745,18 +784,19 @@ window.onerror = function (message, source, line) {
   // ---------- Main view ----------
 
   function jobRow(cfg, p, job) {
-    var id = job.chore.id, tag = null;
-    if (job.from) tag = 'Traded from ' + cfg.names[job.from];
-    else if (job.trade) tag = 'Trade asked';
-    return el('button', { class: 'job', type: 'button', 'aria-pressed': isDone(p.slot, id) ? 'true' : 'false', disabled: !canWrite(p.slot), on: { click: function () { toggle(p.slot, id); } } }, [
+    var c = job.chore, tags = [];
+    if (c.every) tags.push('Every ' + c.every + ' days');
+    if (job.from) tags.push('Traded from ' + cfg.names[job.from]);
+    else if (job.trade) tags.push('Trade asked');
+    return el('button', { class: 'job', type: 'button', 'aria-pressed': jobDone(p, c) ? 'true' : 'false', disabled: !canWrite(jobSlot(p, c)), on: { click: function () { toggleJob(p, c); } } }, [
       el('span', { class: 'box' }, [checkIcon()]),
-      el('span', { class: 'text' }, [job.chore.t, tag ? el('span', { class: 'tag', text: tag }) : null])
+      el('span', { class: 'text' }, [c.t, tags.length ? el('span', { class: 'tag', text: tags.join(' · ') }) : null])
     ]);
   }
 
   function jobGroup(cfg, title, p, who) {
     var jobs = p.jobs[who];
-    var done = jobs.filter(function (j) { return isDone(p.slot, j.chore.id); }).length;
+    var done = jobs.filter(function (j) { return jobDone(p, j.chore); }).length;
     var nodes = [el('div', { class: 'group-title' }, [el('span', { text: title }), el('span', { text: done + ' of ' + jobs.length })])];
     if (!jobs.length) nodes.push(el('div', { class: 'empty', text: 'Nothing here. Add jobs in Settings.' }));
     jobs.forEach(function (j) { nodes.push(jobRow(cfg, p, j)); });
@@ -878,8 +918,8 @@ window.onerror = function (message, source, line) {
     var rules = choresIn(cfg, 'R');
 
     var notice = null;
-    if (S.day.dead || S.week.dead || S.config.dead) notice = 'This board lost its connection to the saved chores. Reload the page to reconnect.';
-    else if (S.day.late || S.week.late || S.config.late) notice = 'The saved chores can’t be reached yet. Check the Wi-Fi. Check marks may be out of date.';
+    if (S.day.dead || S.week.dead || S.config.dead || S.repeat.dead) notice = 'This board lost its connection to the saved chores. Reload the page to reconnect.';
+    else if (S.day.late || S.week.late || S.config.late || S.repeat.late) notice = 'The saved chores can’t be reached yet. Check the Wi-Fi. Check marks may be out of date.';
 
     var status = S.mode === 'connecting' ? 'Connecting…'
       : S.mode === 'shared' ? 'Check marks sync to every signed-in screen.'
@@ -960,6 +1000,13 @@ window.onerror = function (message, source, line) {
     var d = S.draft, kind = GROUPS[group].kind;
     var remove = button('btn small', 'Remove', function () { d.chores = d.chores.filter(function (x) { return x !== c; }); renderSettings(); });
     var text = textInput('chore-' + c.id, kind === 'rule' ? 'Rule' : 'Job', c.t, function (v) { c.t = v; }, 120);
+    if (kind === 'adult' && GROUPS[group].period === 'day') {
+      var often = el('select', { id: 'every-' + c.id, 'aria-label': 'How often', on: { change: function (e) { c.every = Number(e.target.value); } } },
+        [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+          return el('option', { value: String(n), selected: (c.every || 1) === n, text: n === 1 ? 'Every day' : 'Every ' + n + ' days' });
+        }));
+      return el('div', { class: 'row often' }, [text, often, remove]);
+    }
     if (kind !== 'kid') return el('div', { class: 'row' }, [text, remove]);
 
     var daily = GROUPS[group].period === 'day';
