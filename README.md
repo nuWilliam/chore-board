@@ -59,6 +59,9 @@ The icon is a broom on that person's colour and opens straight to their list.
 from the Home Screen icon (not from Safari), tap "Turn on alerts on this phone", and allow
 notifications. Needs iOS 16.4 or newer. "Alerts on" at the top of the list sends a test.
 
+**A child's own link** fills the screen with picture cards grouped by the part of the day, a
+trail of stars and the shared jar.
+
 **A star needs a grown-up's OK.** On the kitchen screen and on a child's tablet that is a sum to
 tap. On a grown-up's own list it is one tap.
 
@@ -74,8 +77,12 @@ Calendar apps refresh subscribed feeds on their own timetable, often once or twi
 ## Change the chores
 
 Use Settings on any screen: people, turns, pool and hot tub, trash and recycling, the reward jar,
-trade rules and every job. `chores.json` is only the starting point: it seeds the database the
-first time the board runs, and Settings is the source of truth after that.
+trade rules and every job.
+
+`chores.json` is the built-in list. Until someone saves Settings, the board follows that file, so
+a change to it shows up after the next deploy. Once Settings has been saved, Settings is the source
+of truth and the file waits. "Reset Settings to the built-in list" at the bottom of Settings goes
+back to the file; check marks, stars and trades are kept.
 
 Home Screen icons are drawn from the colours in `chores.json`. After changing those,
 run `node tools/icons.cjs` (it needs Playwright) and deploy again.

@@ -86,7 +86,7 @@
   }
   function mark(rows, value) {
     write('POST', '/api/checks', { items: rows.map(function (r) { return { id: r.id, slot: r.slot, period: r.period, state: value }; }) }, function () {
-      rows.forEach(function (r) { r.state = value; r.doneToday = value !== 'open'; });
+      rows.forEach(function (r) { r.state = value; });
     });
   }
 
@@ -113,6 +113,11 @@
   function badge(c) {
     return el('span', { 'class': 'badge' + (c.badge.length > 2 ? ' long' : ''), text: c.badge });
   }
+  // A person's colour, plus a pale wash of it for the boys' tiles.
+  function colours(c) {
+    var n = parseInt(c.color.slice(1), 16);
+    return '--c:' + c.color + ';--t:rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.13)';
+  }
   function progress(done, total, label) {
     return el('div', { 'class': 'progress', 'aria-label': done + ' of ' + total + ' ' + label }, [
       el('span', { 'class': 'meter' }, [el('span', { 'class': 'fill', style: 'width:' + (total ? Math.round(100 * done / total) : 0) + '%' })]),
@@ -129,35 +134,28 @@
 
   function adultRow(row) {
     var done = row.state === 'done';
-    var tags = [];
-    if (row.every) tags.push('Every ' + row.every + ' days');
+    var tags = [row.minutes + ' min'];
     if (row.from) tags.push('From ' + nameOf(row.from));
     if (row.asked) tags.push('Trade asked');
     return el('div', { 'class': 'row' + (done ? ' done' : '') }, [
       el('button', { type: 'button', 'class': 'tick', 'aria-pressed': done ? 'true' : 'false', 'aria-label': row.title, on: { click: function () { mark([row], done ? 'open' : 'done'); } } }, [box()]),
       el('button', { type: 'button', 'class': 'what', on: { click: function () { detailSheet(row); } } }, [
         el('span', { 'class': 'short', text: row.short }),
-        el('span', { 'class': 'meta', text: [row.minutes + ' min'].concat(tags).join(' · ') })
+        el('span', { 'class': 'meta' }, [row.repeat ? el('b', { text: row.repeat }) : null, (row.repeat ? ' · ' : '') + tags.join(' · ')])
       ])
     ]);
   }
 
+  // One list: everyday jobs first, then the weekly ones, which keep their check mark all week.
   function adultColumn(c) {
-    var today = c.rows.filter(function (r) { return r.section !== 'week'; });
-    var week = c.rows.filter(function (r) { return r.section === 'week'; });
-    var rows = today.map(adultRow);
-    if (!today.length) rows.push(el('p', { 'class': 'empty', text: 'Nothing today.' }));
-    if (week.length) rows.push(el('div', { 'class': 'rule', text: 'This week' }));
-    week.slice(0, 3).forEach(function (r) { rows.push(adultRow(r)); });
-    if (week.length > 3) rows.push(el('a', { 'class': 'more', href: '/week', text: '+' + (week.length - 3) + ' more' }));
-    return el('section', { 'class': 'col adult', style: '--c:' + c.color }, [
+    return el('section', { 'class': 'col adult', style: colours(c) }, [
       el('header', { 'class': 'colhead' }, [
         badge(c),
         el('div', { 'class': 'who' }, [el('h2', { text: c.name }), el('p', { text: c.role })]),
         button('quiet trade', 'Trade', function () { tradeSheet(c.id); })
       ]),
-      progress(today.filter(function (r) { return r.state === 'done'; }).length, today.length, 'done today'),
-      el('div', { 'class': 'rows' }, rows)
+      progress(c.rows.filter(function (r) { return r.state === 'done'; }).length, c.rows.length, 'done'),
+      el('div', { 'class': 'rows' }, c.rows.length ? c.rows.map(adultRow) : [el('p', { 'class': 'empty', text: 'Nothing today.' })])
     ]);
   }
 
@@ -236,7 +234,7 @@
     var p = parts(c.tiles);
     var stack = p.open.map(function (t) { return tile(t, false); });
     if (p.waiting.length) stack.push(button('ok', 'Grown-up OK', function () { approve(c.name, p.waiting); }));
-    return el('section', { 'class': 'col kid', style: '--c:' + c.color }, [
+    return el('section', { 'class': 'col kid', style: colours(c) }, [
       el('header', { 'class': 'colhead' }, [
         badge(c),
         el('div', { 'class': 'who' }, [el('h2', { text: c.name }), el('p', { text: 'With ' + c.helper + ' · ' + c.familyJob })])
@@ -257,6 +255,93 @@
   function togetherStars() {
     var stars = parts(S.state.together).stars;
     return stars.length ? el('div', { 'class': 'stars shared' }, [el('span', { 'class': 'label', text: 'Together' })].concat(stars.map(starChip))) : null;
+  }
+
+  // ---------- A boy's own screen ----------
+
+  // On his own link a boy gets the whole screen: picture cards grouped by the part of the day,
+  // a trail of stars to fill, the jar, and a burst of confetti each time a star lands.
+  var PARTS = [['Morning', '☀️', 'Morning'], ['', '⭐', 'Today'], ['Before dinner', '🍽️', 'Before dinner'], ['After dinner', '🐾', 'After dinner'], ['Before bed', '🌙', 'Before bed']];
+  var CONFETTI = ['⭐', '🎉', '✨', '🌟', '🎈'];
+  var lastSeen = null;
+
+  function celebrate(pieces) {
+    var layer = el('div', { 'class': 'confetti', 'aria-hidden': 'true' });
+    var i;
+    for (i = 0; i < pieces; i += 1) {
+      layer.appendChild(el('i', {
+        text: CONFETTI[i % CONFETTI.length],
+        style: 'left:' + Math.round(Math.random() * 96) + '%;animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's;font-size:' + (1.4 + Math.random() * 1.6).toFixed(1) + 'rem'
+      }));
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () { document.body.removeChild(layer); }, 2600);
+  }
+  function jarPicture() {
+    var j = S.state.jar;
+    var level = Math.round(58 * Math.min(1, j.count / j.goal));
+    var jarButton = el('button', { type: 'button', 'class': 'jarpic' + (j.full ? ' full' : ''), 'aria-label': 'Star jar: ' + j.count + ' of ' + j.goal + ' stars', on: { click: function () {
+      if (j.full) rewardSheet();
+      else UI.toast(plural(j.goal - j.count, 'more star') + ' to fill the jar!');
+    } } });
+    jarButton.innerHTML = '<svg viewBox="0 0 60 80" aria-hidden="true"><defs><clipPath id="jar-inside"><path d="M12 16h36a6 6 0 0 1 6 6v46a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V22a6 6 0 0 1 6-6z"/></clipPath></defs>'
+      + '<rect class="lid" x="15" y="3" width="30" height="9" rx="3"/>'
+      + '<path class="glass" d="M12 16h36a6 6 0 0 1 6 6v46a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V22a6 6 0 0 1 6-6z"/>'
+      + '<rect class="level" x="6" y="' + (76 - level) + '" width="48" height="' + level + '" clip-path="url(#jar-inside)"/>'
+      + '<text x="30" y="52" text-anchor="middle">★</text></svg>';
+    jarButton.appendChild(el('span', { text: j.full ? 'Full!' : j.count + ' of ' + j.goal }));
+    return jarButton;
+  }
+  function card(t, fresh) {
+    var state = t.state === 'star' ? ' starred' : (t.state === 'waiting' ? ' waiting' : '');
+    var status = t.state === 'star' ? 'Done!' : (t.state === 'waiting' ? 'Show a grown-up' : (t.slot === 'kids' ? 'Together' : t.kid.note));
+    return el('button', { type: 'button', 'class': 'card' + state + (fresh ? ' fresh' : ''), 'aria-label': t.title + (state ? ',' + state : ''), on: { click: function () {
+      if (t.state === 'star') takeBack(t); else tapTile(t);
+    } } }, [
+      el('span', { 'class': 'pic', 'aria-hidden': 'true', text: t.kid.pic }),
+      t.state === 'star' ? el('i', { 'aria-hidden': 'true', text: '★' }) : null,
+      el('span', { 'class': 'short', text: t.short }),
+      status ? el('span', { 'class': 'note', text: status }) : null
+    ]);
+  }
+  function kidDay(c) {
+    var tiles = c.tiles.concat(S.state.together);
+    var p = parts(tiles);
+    var seen = {};
+    var fresh = {};
+    var landed = 0;
+    var nodes, trail;
+    tiles.forEach(function (t) {
+      var key = t.period + '|' + t.id + '|' + t.slot;
+      seen[key] = t.state;
+      fresh[key] = Boolean(lastSeen) && t.state === 'star' && lastSeen[key] !== 'star';
+      if (fresh[key]) landed += 1;
+    });
+    lastSeen = seen;
+    if (landed) celebrate(p.stars.length === tiles.length ? 60 : 24);
+
+    trail = el('div', { 'class': 'trail', 'aria-label': p.stars.length + ' of ' + tiles.length + ' stars today' }, tiles.map(function (t, n) {
+      return el('span', { 'class': n < p.stars.length ? 'lit' : '', 'aria-hidden': 'true', text: '★' });
+    }));
+    nodes = [
+      el('header', { 'class': 'hero' }, [
+        badge(c),
+        el('div', { 'class': 'who' }, [el('h2', { text: c.name + '’s day' }), el('p', { text: 'With ' + c.helper + ' · ' + c.familyJob })]),
+        jarPicture()
+      ]),
+      trail
+    ];
+    if (tiles.length && p.stars.length === tiles.length) nodes.push(el('p', { 'class': 'cheer', text: '🎉 All done, ' + c.name + '! 🎉' }));
+    PARTS.forEach(function (part) {
+      var mine = tiles.filter(function (t) { return t.kid.routine === part[0]; });
+      if (!mine.length) return;
+      nodes.push(el('section', { 'class': 'part' }, [
+        el('h3', {}, [el('span', { 'aria-hidden': 'true', text: part[1] + ' ' }), part[2]]),
+        el('div', { 'class': 'cards' }, mine.map(function (t) { return card(t, fresh[t.period + '|' + t.id + '|' + t.slot]); }))
+      ]));
+    });
+    if (p.waiting.length) nodes.push(button('ok', 'Grown-up OK (' + plural(p.waiting.length, 'job') + ')', function () { approve(c.name, p.waiting); }));
+    return el('main', { 'class': 'kidday', style: colours(c) }, nodes);
   }
 
   // ---------- The top of the screen ----------
@@ -295,7 +380,8 @@
     else if (!WALL && last && column(last)) links.push(el('a', { href: '/me/' + last, text: column(last).name + '’s list' }));
     if (!mine || mine.kind === 'adult') links.push(el('a', { href: '/week', text: 'Week' }), el('a', { href: '/month', text: 'Month' }), el('a', { href: '/settings', text: 'Settings' }));
     if (ALERTS.subscription) links.push(button('link', 'Alerts on', alertsSheet));
-    return el('header', { 'class': 'strip' }, [el('h1', { text: st.label }), mine && mine.kind === 'kid' ? null : roles, jar(), el('nav', { 'class': 'links' }, links)]);
+    if (mine && mine.kind === 'kid') return el('header', { 'class': 'strip' }, [el('h1', { text: st.label }), el('nav', { 'class': 'links' }, links)]);
+    return el('header', { 'class': 'strip' }, [el('h1', { text: st.label }), roles, jar(), el('nav', { 'class': 'links' }, links)]);
   }
 
   function notices() {
@@ -531,12 +617,12 @@
   function ownBody() {
     var mine = column(ME);
     if (!mine) return el('main', { 'class': 'one' }, [el('p', { 'class': 'empty', text: 'Nobody here goes by that name. ' }), el('a', { href: '/', text: 'See everyone' })]);
-    return el('main', { 'class': 'one' }, (mine.kind === 'adult' ? waitingCards() : []).concat(onePerson(mine)));
+    return mine.kind === 'kid' ? kidDay(mine) : el('main', { 'class': 'one' }, waitingCards().concat(onePerson(mine)));
   }
   function phoneBody() {
     var chosen = column(S.person) || S.state.columns[0];
     var picker = el('div', { 'class': 'switch' }, S.state.columns.map(function (c) {
-      return el('button', { type: 'button', 'aria-pressed': c.id === chosen.id ? 'true' : 'false', 'aria-label': c.name, style: '--c:' + c.color, on: { click: function () { S.person = c.id; keep('person', c.id); render(); } } }, [badge(c)]);
+      return el('button', { type: 'button', 'aria-pressed': c.id === chosen.id ? 'true' : 'false', 'aria-label': c.name, style: colours(c), on: { click: function () { S.person = c.id; keep('person', c.id); render(); } } }, [badge(c)]);
     }));
     return el('main', { 'class': 'one' }, [picker].concat(onePerson(chosen)));
   }

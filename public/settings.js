@@ -309,12 +309,36 @@
     ]);
   }
 
+  function resetCard() {
+    return card('Built-in list', [
+      el('p', { text: D.followsFile
+        ? 'Nothing in Settings has been changed, so the board follows the built-in chore list and picks up updates to it by itself.'
+        : 'Settings have been saved here, so updates to the built-in chore list wait until you reset to it.' }),
+      el('div', { 'class': 'actions' }, [button('quiet', 'Reset Settings to the built-in list', function () {
+        UI.sheet('Reset Settings?', function (panel, close) {
+          panel.appendChild(el('p', { text: 'People, colours, turns, rules and every job go back to the built-in list from the latest update. Check marks, stars and trades stay as they are.' }));
+          panel.appendChild(el('div', { 'class': 'actions' }, [
+            button('primary', 'Reset', function () {
+              close();
+              UI.request('POST', '/api/config/reset', {}, function (error) {
+                if (error) { UI.toast(error); return; }
+                location.reload();
+              });
+            }),
+            button('quiet', 'Keep my Settings', close)
+          ]));
+        });
+      })])
+    ]);
+  }
+
   // ---------- Page ----------
 
   function save() {
     UI.request('PUT', '/api/config', D.config, function (error) {
       if (error) { UI.toast(error); return; }
       trashDayAtLoad = D.config.settings.trash_day || '';
+      D.followsFile = false;
       UI.toast('Saved. Every screen picks it up within half a minute.');
       render();
     });
@@ -323,7 +347,7 @@
     var home = (document.cookie.match(/(?:^|; )home=([^;]*)/) || [])[1];
     var nodes = [
       el('nav', { 'class': 'nav' }, [el('a', { href: home ? decodeURIComponent(home) : '/', text: 'Today' }), el('a', { href: '/week', text: 'Week' }), el('a', { href: '/month', text: 'Month' }), el('a', { href: '/print', text: 'Print' }), el('a', { href: '/settings', 'aria-current': 'page', text: 'Settings' })]),
-      el('main', { 'class': 'page' }, [el('h1', { text: 'Settings' }), confirmCard(), peopleCard(), rolesCard(), waterCard(), trashCard(), kidsCard(), tradeCard(), rulesCard(), jobsCard(), devicesCard(),
+      el('main', { 'class': 'page' }, [el('h1', { text: 'Settings' }), confirmCard(), peopleCard(), rolesCard(), waterCard(), trashCard(), kidsCard(), tradeCard(), rulesCard(), jobsCard(), devicesCard(), resetCard(),
         el('div', { 'class': 'savebar' }, [button('primary', 'Save', save), el('span', { 'class': 'muted', text: 'Nothing changes until you save.' })])])
     ];
     root.innerHTML = '';

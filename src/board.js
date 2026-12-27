@@ -33,6 +33,15 @@ export function balanceOf(config, totals) {
   return net > 0 ? { debtor: adults[0], creditor: adults[1], credits: net } : { debtor: adults[1], creditor: adults[0], credits: -net };
 }
 
+// The word shown beside a job that is not an everyday one, so one list can hold both kinds.
+function repeatOf(chore) {
+  const weeks = /^every_(\d+)_weeks$/.exec(chore.cadence);
+  if (chore.cadence === 'weekly') return 'Weekly';
+  if (chore.cadence === 'every_days') return 'Every ' + chore.every + ' days';
+  if (chore.cadence === 'yearly') return 'Yearly';
+  return weeks ? 'Every ' + weeks[1] + ' weeks' : '';
+}
+
 // data: { checks, lastDone, trades, ledgerTotals, ledgerEntries, stars, resetVotes }
 export function buildToday(config, date, data) {
   const settings = config.settings;
@@ -70,13 +79,12 @@ export function buildToday(config, date, data) {
       credits: credits(chore, settings),
       section,
       state: check ? check.state : 'open',
-      doneToday: Boolean(check) && check.day === date,
       holder: moved[key] || task.owner,
       from: moved[key] ? task.owner : null,
       asked: asked[key] || null,
       tradeable: chore.tradeable !== false && !chore.kid,
       water: chore.owner === 'water',
-      every: chore.every || null
+      repeat: repeatOf(chore)
     };
     if (chore.kid) made.kid = { pic: chore.kid.pic, routine: chore.kid.routine || '', note: chore.kid.note || '' };
     return made;
@@ -99,9 +107,10 @@ export function buildToday(config, date, data) {
       column.tiles = held(todays, person.id).sort(byRoutine);
     } else {
       column.role = config.roles[who.cook === person.id ? 'cook' : 'clean'].label;
+      // One list. Everyday jobs are new each day. A weekly job joins on its day and then stays
+      // for the rest of the week, done or not, so a check mark on it lasts until Monday.
       column.rows = held(todays, person.id).filter((r) => r.section === 'daily').sort(byFile)
-        .concat(held(todays, person.id).filter((r) => r.section === 'block'))
-        .concat(held(earlier, person.id).filter((r) => r.state === 'open' || r.doneToday));
+        .concat(held(earlier, person.id), held(todays, person.id).filter((r) => r.section === 'block'));
       column.ahead = held(ahead, person.id).filter((r) => r.state === 'open');
     }
     return column;

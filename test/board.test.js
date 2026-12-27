@@ -41,3 +41,27 @@ test('a boy’s tapped tile waits, and a star counts toward his progress', () =>
   data.checks[0].state = 'star';
   assert.equal(buildToday(config, '2027-01-05', data).columns[2].tiles.find((t) => t.id === tile.id).state, 'star');
 });
+
+test('one list: an everyday job is new each day, a weekly job keeps its check mark all week', () => {
+  const tuesday = buildToday(config, '2027-01-05', nothing());
+  const mine = tuesday.columns[0];
+  const daily = mine.rows.find((r) => r.section === 'daily' && r.repeat === '');
+  const weekly = mine.rows.find((r) => r.repeat === 'Weekly' && r.due === '2027-01-05');
+  const data = nothing();
+  [daily, weekly].forEach((r) => data.checks.push({ period: r.period, chore_id: r.id, slot: r.slot, state: 'done', day: '2027-01-05', at: '2027-01-05T15:00:00Z' }));
+
+  const thursday = buildToday(config, '2027-01-07', data).columns[0].rows;
+  assert.equal(thursday.find((r) => r.id === daily.id).state, 'open');
+  assert.equal(thursday.find((r) => r.id === weekly.id).state, 'done');
+
+  const nextMonday = buildToday(config, '2027-01-11', data).columns[0].rows;
+  assert.ok(nextMonday.every((r) => r.state === 'open'));
+});
+
+test('one list: a weekly job not done on its day stays on the list, and none shows before its day', () => {
+  const monday = buildToday(config, '2027-01-04', nothing()).columns[0].rows;
+  const friday = buildToday(config, '2027-01-08', nothing()).columns[0].rows;
+  assert.ok(monday.filter((r) => r.repeat === 'Weekly').every((r) => r.due === '2027-01-04'));
+  monday.filter((r) => r.repeat === 'Weekly').forEach((r) => assert.ok(friday.some((f) => f.id === r.id && f.period === r.period && f.state === 'open')));
+  assert.ok(friday.every((r) => r.due <= '2027-01-08'));
+});

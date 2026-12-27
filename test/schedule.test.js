@@ -1,4 +1,6 @@
 // The acceptance tests from section 11 of the build spec: the schedule must reproduce its tables.
+// The boys' day lists also carry the routine tiles added after the spec: getting dressed, teeth
+// morning and night, and the walk with Caly.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,27 +70,27 @@ test('11.3 Monday December 28, 2026, winter hold', () => {
   const d = '2026-12-28';
   assert.deepEqual(ids(d, winter, 'william'), ['d-bins-out', 'd-caly-dinner', 'd-close', 'd-laundry-shared', 'd-morning-weekday', 'd-yard-pickup', 'w-hall-bath']);
   assert.deepEqual(ids(d, winter, 'xochitl'), ['d-cook', 'd-walk', 'w-kitchen']);
-  assert.deepEqual(ids(d, winter, 'luka'), ['k-bed', 'k-books', 'k-clothes', 'k-plate', 'kr-table']);
-  assert.deepEqual(ids(d, winter, 'logan'), ['k-bed', 'k-books', 'k-clothes', 'k-plate', 'kr-caly']);
-  assert.deepEqual(ids(d, winter, 'kids'), ['kt-toys']);
+  assert.deepEqual(ids(d, winter, 'luka'), ['k-bed', 'k-books', 'k-clothes', 'k-dressed', 'k-plate', 'k-teeth-am', 'k-teeth-pm', 'kr-table']);
+  assert.deepEqual(ids(d, winter, 'logan'), ['k-bed', 'k-books', 'k-clothes', 'k-dressed', 'k-plate', 'k-teeth-am', 'k-teeth-pm', 'kr-caly']);
+  assert.deepEqual(ids(d, winter, 'kids'), ['kt-toys', 'kt-walk']);
 });
 
 test('11.3 Saturday January 23, 2027, winter hold, cycle week 4', () => {
   const d = '2027-01-23';
   assert.deepEqual(ids(d, winter, 'william'), ['d-cook', 'd-walk', 'wt-pool-winter', 'wt-pool-winter-4w', 'wt-safety', 'wt-tub-winter']);
   assert.deepEqual(ids(d, winter, 'xochitl'), ['d-caly-dinner', 'd-close', 'd-morning-weekend', 'w-groceries', 'w-patio-yard']);
-  assert.deepEqual(ids(d, winter, 'luka'), ['k-bed', 'k-books', 'k-clothes', 'k-plate', 'kr-caly', 'kw-dust', 'kw-socks']);
-  assert.deepEqual(ids(d, winter, 'logan'), ['k-bed', 'k-books', 'k-clothes', 'k-plate', 'kr-table', 'kw-plants', 'kw-wipe']);
-  assert.deepEqual(ids(d, winter, 'kids'), ['kt-groceries', 'kt-toys']);
+  assert.deepEqual(ids(d, winter, 'luka'), ['k-bed', 'k-books', 'k-clothes', 'k-dressed', 'k-plate', 'k-teeth-am', 'k-teeth-pm', 'kr-caly', 'kw-dust', 'kw-socks']);
+  assert.deepEqual(ids(d, winter, 'logan'), ['k-bed', 'k-books', 'k-clothes', 'k-dressed', 'k-plate', 'k-teeth-am', 'k-teeth-pm', 'kr-table', 'kw-plants', 'kw-wipe']);
+  assert.deepEqual(ids(d, winter, 'kids'), ['kt-groceries', 'kt-toys', 'kt-walk']);
 });
 
 test('11.3 Saturday June 19, 2027, swim season', () => {
   const d = '2027-06-19';
   assert.deepEqual(ids(d, swim, 'william'), ['d-caly-dinner', 'd-close', 'wt-pool-weekly', 'wt-tub-swim']);
   assert.deepEqual(ids(d, swim, 'xochitl'), ['d-cook', 'd-morning-weekend', 'd-walk', 'w-groceries', 'w-patio-yard']);
-  assert.deepEqual(ids(d, swim, 'luka'), ['k-bed', 'k-books', 'k-clothes', 'k-plate', 'kr-table', 'kw-plants', 'kw-wipe']);
-  assert.deepEqual(ids(d, swim, 'logan'), ['k-bed', 'k-books', 'k-clothes', 'k-plate', 'kr-caly', 'kw-dust', 'kw-socks']);
-  assert.deepEqual(ids(d, swim, 'kids'), ['kt-groceries', 'kt-toys']);
+  assert.deepEqual(ids(d, swim, 'luka'), ['k-bed', 'k-books', 'k-clothes', 'k-dressed', 'k-plate', 'k-teeth-am', 'k-teeth-pm', 'kr-table', 'kw-plants', 'kw-wipe']);
+  assert.deepEqual(ids(d, swim, 'logan'), ['k-bed', 'k-books', 'k-clothes', 'k-dressed', 'k-plate', 'k-teeth-am', 'k-teeth-pm', 'kr-caly', 'kw-dust', 'kw-socks']);
+  assert.deepEqual(ids(d, swim, 'kids'), ['kt-groceries', 'kt-toys', 'kt-walk']);
 });
 
 test('11.4 trash jobs follow the trash day', () => {

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "people": [
     {
       "id": "william",
@@ -13,7 +13,7 @@
       "name": "Mami",
       "kind": "adult",
       "badge": "X",
-      "color": "#1c5d99"
+      "color": "#17805a"
     },
     {
       "id": "luka",
@@ -21,7 +21,7 @@
       "kind": "kid",
       "age": 5,
       "badge": "LXS",
-      "color": "#c8540f"
+      "color": "#1668c7"
     },
     {
       "id": "logan",
@@ -29,7 +29,7 @@
       "kind": "kid",
       "age": 4,
       "badge": "LSS",
-      "color": "#17805a"
+      "color": "#d42b2b"
     }
   ],
   "settings": {
@@ -66,7 +66,7 @@
     },
     "kids": {
       "stars_need_grown_up_ok": true,
-      "jar_goal": 60,
+      "jar_goal": 80,
       "money_jobs_enabled": true,
       "money_days": [
         "sat",
@@ -338,7 +338,7 @@
     {
       "id": "d-cook",
       "title": "Cook dinner",
-      "detail": "Dinner on the table. Thursday is soccer night, so plan the quick meal there.",
+      "detail": "Dinner on the table.",
       "area": "kitchen",
       "cadence": "daily",
       "owner": "role:cook",
@@ -399,7 +399,7 @@
     {
       "id": "d-walk",
       "title": "After-dinner walk with Caly and the boys",
-      "detail": "Out the door while the kitchen gets closed. No walk Thursday (soccer) or Sunday (family hike).",
+      "detail": "Out the door while the kitchen gets closed. No walk on Thursday, or on Sunday (family hike).",
       "area": "dog",
       "cadence": "daily",
       "owner": "role:cook",
@@ -443,7 +443,7 @@
     {
       "id": "d-laundry-shared",
       "title": "Finish the shared laundry load",
-      "detail": "Dryer, fold, put away. Monday: the boys' clothes. Wednesday: towels. Friday: the boys' clothes and soccer gear.",
+      "detail": "Dryer, fold, put away. Monday: the boys' clothes. Wednesday: towels. Friday: the boys' clothes.",
       "area": "laundry",
       "cadence": "daily",
       "owner": "role:clean",
@@ -1315,6 +1315,62 @@
       "short": "Clothes"
     },
     {
+      "id": "k-dressed",
+      "title": "Get dressed",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "daily",
+      "owner": "each_kid",
+      "minutes": 5,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "👖",
+        "routine": "Morning",
+        "note": ""
+      },
+      "short": "Get dressed"
+    },
+    {
+      "id": "k-teeth-am",
+      "title": "Brush my teeth in the morning",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "daily",
+      "owner": "each_kid",
+      "minutes": 3,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🦷",
+        "routine": "Morning",
+        "note": ""
+      },
+      "short": "Teeth"
+    },
+    {
       "id": "k-plate",
       "title": "My plate to the counter",
       "detail": "",
@@ -1369,6 +1425,34 @@
         "note": ""
       },
       "short": "Books"
+    },
+    {
+      "id": "k-teeth-pm",
+      "title": "Brush my teeth before bed",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "daily",
+      "owner": "each_kid",
+      "minutes": 3,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "😁",
+        "routine": "Before bed",
+        "note": ""
+      },
+      "short": "Night teeth"
     },
     {
       "id": "kr-table",
@@ -1455,6 +1539,32 @@
       "short": "Toy pickup"
     },
     {
+      "id": "kt-walk",
+      "title": "Walk Caly after dinner",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "daily",
+      "owner": "kids_together",
+      "minutes": 20,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "fri",
+        "sat"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "🐕",
+        "routine": "After dinner",
+        "note": ""
+      },
+      "short": "Walk Caly"
+    },
+    {
       "id": "kt-groceries",
       "title": "Put away the light groceries",
       "detail": "",
@@ -1497,6 +1607,28 @@
         "note": "After the sheets are changed"
       },
       "short": "Bed helpers"
+    },
+    {
+      "id": "kt-hike",
+      "title": "Family hike",
+      "detail": "",
+      "area": "bedrooms",
+      "cadence": "weekly",
+      "owner": "kids_together",
+      "minutes": 60,
+      "days": [
+        "sun"
+      ],
+      "grit": false,
+      "requires": [],
+      "tradeable": false,
+      "on_calendar": false,
+      "kid": {
+        "pic": "⛰️",
+        "routine": "",
+        "note": ""
+      },
+      "short": "Hike"
     },
     {
       "id": "kw-wipe",

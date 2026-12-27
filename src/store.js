@@ -32,14 +32,29 @@ async function all(statement) {
   return (await statement.all()).results;
 }
 
+// The chore file that ships with the board is the starting point. Until someone saves Settings,
+// the board follows that file, so an update to it shows up by itself. After a save, Settings is
+// the source of truth and the file is only used again if a grown-up resets to it.
 export async function loadConfig(db, seed) {
   const row = await db.prepare('SELECT json FROM config WHERE id = 1').first();
-  if (row) return JSON.parse(row.json);
-  await saveConfig(db, seed, new Date().toISOString());
+  const fresh = JSON.stringify(seed);
+  if (row && row.json === fresh) return seed;
+  if (row && (await getValue(db, 'config_source', 'settings')) !== 'file') return JSON.parse(row.json);
+  await followFile(db, seed, new Date().toISOString());
   return seed;
 }
 
-export function saveConfig(db, config, at) {
+export async function followFile(db, seed, at) {
+  await writeConfig(db, seed, at);
+  await setValue(db, 'config_source', 'file');
+}
+
+export async function saveConfig(db, config, at) {
+  await writeConfig(db, config, at);
+  await setValue(db, 'config_source', 'settings');
+}
+
+function writeConfig(db, config, at) {
   return db.prepare('INSERT INTO config (id, json, updated_at) VALUES (1, ?1, ?2) ON CONFLICT (id) DO UPDATE SET json = ?1, updated_at = ?2')
     .bind(JSON.stringify(config), at).run();
 }

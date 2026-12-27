@@ -168,6 +168,13 @@ async function saveConfig(house, request) {
   return json({ ok: true });
 }
 
+// Puts Settings back to the chore file that shipped with the board. Check marks, stars and
+// trades are kept; the board then follows the file again until Settings is next saved.
+async function resetConfig(house) {
+  await store.followFile(house.db, seed, new Date().toISOString());
+  return json({ ok: true });
+}
+
 async function subscribe(house, request) {
   const asked = await body(request);
   const text = (value) => typeof value === 'string' && value.length > 0 && value.length < 2000;
@@ -202,8 +209,9 @@ async function api(house, request, path) {
     case 'POST /api/trades': return askTrade(house, request);
     case 'POST /api/trades/answer': return answerTrade(house, request);
     case 'POST /api/ledger/reset': return voteLedgerReset(house, request);
-    case 'GET /api/config': return json({ config: house.config, today: house.today, who: roster(house.today, house.config.settings) });
+    case 'GET /api/config': return json({ config: house.config, today: house.today, who: roster(house.today, house.config.settings), followsFile: (await store.getValue(house.db, 'config_source', 'settings')) === 'file' });
     case 'PUT /api/config': return saveConfig(house, request);
+    case 'POST /api/config/reset': return resetConfig(house);
     case 'GET /api/push/key': return json({ key: (await pushKeys(house.db)).publicKey });
     case 'POST /api/push/subscribe': return subscribe(house, request);
     case 'POST /api/push/unsubscribe': return unsubscribe(house, request);
