@@ -53,7 +53,7 @@ signs that browser in for about a year.
 `NAME` is a person's id from `chores.json` (Settings lists them under "Screens and calendars").
 
 **On an iPhone or iPad:** open the person's link in Safari, tap Share, then Add to Home Screen.
-The icon carries that person's badge and opens straight to their list.
+The icon is a broom on that person's colour and opens straight to their list.
 
 **Alerts:** a grown-up's phone can get an alert when a child taps a job as done. Open the board
 from the Home Screen icon (not from Safari), tap "Turn on alerts on this phone", and allow
@@ -77,7 +77,7 @@ Use Settings on any screen: people, turns, pool and hot tub, trash and recycling
 trade rules and every job. `chores.json` is only the starting point: it seeds the database the
 first time the board runs, and Settings is the source of truth after that.
 
-Home Screen icons are drawn from the badges and colours in `chores.json`. After changing those,
+Home Screen icons are drawn from the colours in `chores.json`. After changing those,
 run `node tools/icons.cjs` (it needs Playwright) and deploy again.
 
 ## Work on it
