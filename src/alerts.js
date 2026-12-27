@@ -39,7 +39,7 @@ export async function alertGrownUps(db, config, state, tapped, origin) {
     const tiles = slot === TOGETHER ? state.together : column ? column.tiles : [];
     const named = tiles.filter((t) => (needsOk ? t.state === 'waiting' : tapped.some((item) => item.slot === slot && item.id === t.id)));
     if (named.length) {
-      messages.push({ title: nameOf(config, slot) + ' finished: ' + named.map((t) => t.short).join(', '), body: needsOk ? 'Tap to give the star.' : 'The star is on the board.', tag: 'finished-' + slot });
+      messages.push({ title: nameOf(config, slot) + (slot === TOGETHER ? ' together finished: ' : ' finished: ') + named.map((t) => t.short).join(', '), body: needsOk ? 'Tap to give the star.' : 'The star is on the board.', tag: 'finished-' + slot });
     }
   });
   await Promise.all(messages.map((message) => Promise.all(phones.map((phone) => deliver(db, phone, message, keys, origin)))));

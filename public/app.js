@@ -195,10 +195,10 @@
   // What a grown-up sees at the top of their own list while a boy is waiting for his star.
   function waitingCards() {
     var groups = ofKind('kid').map(function (c) { return { name: c.name, tiles: parts(c.tiles).waiting }; });
-    groups.push({ name: ofKind('kid').map(function (c) { return c.name; }).join(' and '), tiles: parts(S.state.together).waiting });
+    groups.push({ name: ofKind('kid').map(function (c) { return c.name; }).join(' and '), tiles: parts(S.state.together).waiting, shared: true });
     return groups.filter(function (g) { return g.tiles.length; }).map(function (g) {
       return el('div', { 'class': 'offer waiting' }, [
-        el('p', {}, [el('b', { text: g.name }), ' finished: ' + g.tiles.map(function (t) { return t.kid.pic + ' ' + t.short; }).join(', ') + '.']),
+        el('p', {}, [el('b', { text: g.name }), (g.shared ? ' finished a job they share: ' : ' finished: ') + g.tiles.map(function (t) { return t.kid.pic + ' ' + t.short; }).join(', ') + '.']),
         el('div', { 'class': 'actions' }, [
           button('primary', g.tiles.length === 1 ? 'Give the star' : 'Give ' + g.tiles.length + ' stars', function () { mark(g.tiles, 'star'); }),
           button('quiet', 'Not yet', function () { mark(g.tiles, 'open'); })
@@ -236,6 +236,7 @@
       }
       if (owner) panel.style.cssText = colours(owner);
       [
+        t.slot === 'kids' ? el('p', { 'class': 'both', text: '👦👦 A job you do together' }) : null,
         el('div', { 'class': 'bigpic', 'aria-hidden': 'true', text: t.kid.pic }),
         steps.length ? el('ol', { 'class': 'steps' }, steps) : null,
         t.kid.note ? el('p', { 'class': 'note', text: t.kid.note }) : null,
@@ -258,7 +259,7 @@
   }
   function starChip(t) {
     return el('button', { type: 'button', 'class': 'star', 'aria-label': t.title + ', star', on: { click: function () { takeBack(t); } } }, [
-      el('span', { 'aria-hidden': 'true', text: t.kid.pic }), el('i', { 'aria-hidden': 'true', text: '★' })
+      el('span', { 'aria-hidden': 'true', text: t.kid.pic }), el('span', { 'class': 'name', text: t.short }), el('i', { 'aria-hidden': 'true', text: '★' })
     ]);
   }
   function parts(tiles) {
@@ -290,7 +291,7 @@
     var p = parts(S.state.together);
     var names = ofKind('kid').map(function (c) { return c.name; }).join(' and ');
     var nodes = p.open.map(function (t) { return tile(t, true, null); });
-    if (p.waiting.length) nodes.push(button('ok', 'Grown-up OK', function () { approve(names, p.waiting); }));
+    if (p.waiting.length) nodes.push(button('ok', 'Grown-up OK', function () { approve(names + ' together', p.waiting); }));
     return el('div', { 'class': 'together' }, nodes);
   }
   function togetherStars() {
@@ -335,8 +336,9 @@
   }
   function card(t, fresh, owner) {
     var state = t.state === 'star' ? ' starred' : (t.state === 'waiting' ? ' waiting' : '');
-    var status = t.state === 'star' ? 'Done!' : (t.state === 'waiting' ? 'Show a grown-up' : (t.slot === 'kids' ? 'Together' : t.kid.note));
-    return el('button', { type: 'button', 'class': 'card' + state + (fresh ? ' fresh' : ''), 'aria-label': t.title + (state ? ',' + state : ''), on: { click: function () { howSheet(t, owner); } } }, [
+    var shared = t.slot === 'kids';
+    var status = t.state === 'star' ? 'Done!' : (t.state === 'waiting' ? 'Show a grown-up' : (shared ? '👦👦 Together' : t.kid.note));
+    return el('button', { type: 'button', 'class': 'card' + state + (shared ? ' shared' : '') + (fresh ? ' fresh' : ''), 'aria-label': t.title + (state ? ',' + state : ''), on: { click: function () { howSheet(t, owner); } } }, [
       el('span', { 'class': 'pic', 'aria-hidden': 'true', text: t.kid.pic }),
       t.state === 'star' ? el('i', { 'aria-hidden': 'true', text: '★' }) : null,
       el('span', { 'class': 'short', text: t.short }),

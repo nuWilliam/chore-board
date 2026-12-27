@@ -75,3 +75,12 @@ test('jobs done with the boys are marked, and every tile says what to do', () =>
     chore.kid.steps.forEach((step) => assert.ok(step.indexOf(' ') > 0, chore.id));
   });
 });
+
+test('no two of the boys\' jobs share a picture or a name', () => {
+  const tiles = config.chores.filter((chore) => chore.kid);
+  ['pic', 'short'].forEach((what) => {
+    const seen = tiles.map((chore) => (what === 'pic' ? chore.kid.pic.replace(/\uFE0F/g, '') : chore.short.toLowerCase()));
+    assert.equal(new Set(seen).size, seen.length, what);
+  });
+  assert.ok(!tiles.some((chore) => chore.kid.pic === '🛌'), 'the sleeping bed looks like the made bed');
+});

@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "people": [
     {
       "id": "william",
@@ -1265,7 +1265,7 @@
     },
     {
       "id": "k-bed",
-      "title": "Blanket up, pillow on top",
+      "title": "Make my own bed",
       "detail": "",
       "area": "bedrooms",
       "cadence": "daily",
@@ -1289,11 +1289,11 @@
         "routine": "Morning",
         "note": "",
         "steps": [
-          "🛏️ Pull the blanket up to the top",
-          "🧸 Put the pillow on top"
+          "🛏️ Pull your blanket up to the top",
+          "🧸 Put your pillow on top"
         ]
       },
-      "short": "Bed"
+      "short": "My bed"
     },
     {
       "id": "k-clothes",
@@ -1646,7 +1646,7 @@
     },
     {
       "id": "kt-beds",
-      "title": "Bed helpers: carry pillows, pull up blankets",
+      "title": "Help put clean sheets on the beds",
       "detail": "",
       "area": "bedrooms",
       "cadence": "weekly",
@@ -1660,15 +1660,16 @@
       "tradeable": false,
       "on_calendar": false,
       "kid": {
-        "pic": "🛌",
+        "pic": "🧼",
         "routine": "",
-        "note": "After the sheets are changed",
+        "note": "With a grown-up",
         "steps": [
-          "🛏️ Carry the pillows",
-          "🛌 Pull up the blankets"
+          "🧼 Wait for the clean sheets",
+          "☁️ Carry the pillows to each bed",
+          "🙌 Pull the clean blankets up with a grown-up"
         ]
       },
-      "short": "Bed helpers"
+      "short": "Clean sheets"
     },
     {
       "id": "kt-hike",
