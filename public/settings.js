@@ -219,6 +219,10 @@
 
   function jobFields(c, redraw) {
     var kind = kindOf(c);
+    // The short name follows the name until it is given its own.
+    var follows = c.short === c.title;
+    var shortName = text(c, 'short', function () { follows = false; });
+    var name = text(c, 'title', function () { if (follows) { c.short = c.title; shortName.value = c.title; } });
     var when = [field('How often', select(kind, KINDS, function (v) { setKind(c, v); redraw(); }), true)];
     if (kind === 'daily' || kind === 'weekly') when.push(field('Days', dayBoxes(c, DAYS.concat(TOKENS)), true));
     if (kind === 'every_days') when.push(field('Every (days)', number(c, 'every', 2)));
@@ -249,7 +253,7 @@
     }
 
     return el('div', {}, [
-      el('div', { 'class': 'fields' }, [field('Name', text(c, 'title')), field('Short name for the board', text(c, 'short')), field('Minutes', number(c, 'minutes', 0))].concat(when, who)),
+      el('div', { 'class': 'fields' }, [field('Name', name), field('Short name for the board', shortName), field('Minutes', number(c, 'minutes', 0))].concat(when, who)),
       c.kid ? null : el('div', { 'class': 'days' }, [
         check('Done with the boys (shaded on the list)', Boolean(c.with_kids), function (on) { c.with_kids = on; }),
         check('A gritty job (counts for more in a trade)', Boolean(c.grit), function (on) { c.grit = on; }),
@@ -278,7 +282,7 @@
       body.appendChild(jobFields(c, redraw));
       built = true;
     }
-    var row = el('details', { 'class': 'job', open: open || null }, [
+    var row = el('details', { 'class': 'job' + (open ? ' new' : ''), open: open || null }, [
       el('summary', {}, [c.title + ' ', el('span', { text: c.minutes + ' min' })]),
       body
     ]);
@@ -289,15 +293,21 @@
   var justAdded = null;
   function jobsCard() {
     var nodes = [el('div', { 'class': 'actions' }, [button('quiet', 'Add a job', function () {
+      var input;
       justAdded = { id: 'c-' + Date.now().toString(36), title: 'New job', short: 'New job', detail: '', area: 'whole_house', cadence: 'daily', owner: D.config.settings.adult_order[0], minutes: 10, days: ['mon'], grit: false, requires: [], tradeable: true, on_calendar: false };
       D.config.chores.push(justAdded);
       render();
+      input = document.querySelector('.job.new input');
+      input.focus();
+      input.select();
     })])];
+    // A new job opens right under the button. It joins its group once saved.
+    if (justAdded) nodes.push(jobRow(justAdded, true));
     GROUPS.forEach(function (group) {
-      var jobs = D.config.chores.filter(group[1]);
+      var jobs = D.config.chores.filter(function (c) { return c !== justAdded && group[1](c); });
       if (!jobs.length) return;
       nodes.push(el('h3', { text: group[0] }));
-      jobs.forEach(function (c) { nodes.push(jobRow(c, c === justAdded)); });
+      jobs.forEach(function (c) { nodes.push(jobRow(c, false)); });
     });
     return card('Jobs', nodes);
   }

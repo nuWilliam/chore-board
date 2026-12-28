@@ -118,6 +118,7 @@ button.jar.full { background: var(--star); color: #1d2128; }
 
 /* ---------- A boy's own screen ---------- */
 
+/* Settings has cards of its own, so these are only the ones on a boy's screen. */
 .kidview #app { max-width: 68rem; }
 .kidday { display: flex; flex-direction: column; }
 .hero { display: flex; align-items: center; padding: 1rem 1.25rem; color: #fff; background: var(--c); border-radius: 1.5rem; }
@@ -137,20 +138,20 @@ button.jar.full { background: var(--star); color: #1d2128; }
 .cheer { margin: .6rem 0 0; padding: 1rem; font-family: Fredoka, sans-serif; font-size: 2.2rem; font-weight: 600; text-align: center; background: var(--t); border-radius: 1.25rem; }
 .part h3 { margin: 1.1rem 0 .5rem; font-size: 1.5rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); grid-gap: .8rem; }
-.card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 11rem; padding: .8rem .5rem; text-align: center; background: var(--t); border: .25rem solid var(--c); border-radius: 1.5rem; box-shadow: 0 .35rem 0 var(--c); transition: transform .1s; }
-.card:active { transform: translateY(.25rem) scale(.97); box-shadow: 0 .1rem 0 var(--c); }
-.card .pic { font-size: 4.6rem; line-height: 1.1; }
-.card .short { font-family: Fredoka, sans-serif; font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
-.card .note { margin-top: .15rem; font-size: .95rem; line-height: 1.2; color: var(--muted); }
-.card.shared { background: var(--surface); border-color: var(--muted); box-shadow: 0 .35rem 0 var(--muted); }
-.card.shared .note { font-weight: 700; color: var(--ink); }
-.card.waiting { border-style: dashed; background: var(--surface); }
-.card.waiting .pic { animation: wobble .9s ease-in-out infinite; }
-.card.waiting .note { font-weight: 700; color: var(--ink); }
-.card.starred { background: #ffe9a3; border-color: var(--star); box-shadow: 0 .35rem 0 #c99700; color: #1d2128; }
-.card.starred .note { font-weight: 700; color: #6b5200; }
-.card.starred i { position: absolute; top: .3rem; right: .6rem; font-style: normal; font-size: 2.6rem; line-height: 1; color: var(--star); text-shadow: 0 0 3px rgba(0, 0, 0, .5); }
-.card.fresh { animation: pop .7s ease-out; }
+.kidday .card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 11rem; padding: .8rem .5rem; text-align: center; background: var(--t); border: .25rem solid var(--c); border-radius: 1.5rem; box-shadow: 0 .35rem 0 var(--c); transition: transform .1s; }
+.kidday .card:active { transform: translateY(.25rem) scale(.97); box-shadow: 0 .1rem 0 var(--c); }
+.kidday .card .pic { font-size: 4.6rem; line-height: 1.1; }
+.kidday .card .short { font-family: Fredoka, sans-serif; font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+.kidday .card .note { margin-top: .15rem; font-size: .95rem; line-height: 1.2; color: var(--muted); }
+.kidday .card.shared { background: var(--surface); border-color: var(--muted); box-shadow: 0 .35rem 0 var(--muted); }
+.kidday .card.shared .note { font-weight: 700; color: var(--ink); }
+.kidday .card.waiting { border-style: dashed; background: var(--surface); }
+.kidday .card.waiting .pic { animation: wobble .9s ease-in-out infinite; }
+.kidday .card.waiting .note { font-weight: 700; color: var(--ink); }
+.kidday .card.starred { background: #ffe9a3; border-color: var(--star); box-shadow: 0 .35rem 0 #c99700; color: #1d2128; }
+.kidday .card.starred .note { font-weight: 700; color: #6b5200; }
+.kidday .card.starred i { position: absolute; top: .3rem; right: .6rem; font-style: normal; font-size: 2.6rem; line-height: 1; color: var(--star); text-shadow: 0 0 3px rgba(0, 0, 0, .5); }
+.kidday .card.fresh { animation: pop .7s ease-out; }
 .kidday .ok { position: sticky; bottom: .75rem; margin-top: 1rem; box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .3); }
 .confetti { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; overflow: hidden; pointer-events: none; }
 .confetti i { position: absolute; top: -3rem; font-style: normal; animation: fall 2s ease-in forwards; }
@@ -158,7 +159,7 @@ button.jar.full { background: var(--star); color: #1d2128; }
 @keyframes pop { 0% { transform: scale(.6) rotate(-6deg); } 60% { transform: scale(1.12) rotate(3deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
 @media (prefers-reduced-motion: reduce) {
-  .card.waiting .pic, .card.fresh, .jarpic.full, .bigpic, .steps .pic { animation: none; }
+  .kidday .card.waiting .pic, .kidday .card.fresh, .jarpic.full, .bigpic, .steps .pic { animation: none; }
   .confetti { display: none; }
 }
 
