@@ -59,9 +59,9 @@
     prepareAlerts();
   }
   // Shows the change at once, then saves it. One save at a time; a failed save puts things back.
-  function write(method, url, data, apply) {
+  function write(method, url, data, apply, failed) {
     if (apply) { apply(); render(); }
-    S.queue.push({ method: method, url: url, data: data });
+    S.queue.push({ method: method, url: url, data: data, failed: failed });
     pump();
   }
   function pump() {
@@ -77,6 +77,7 @@
         render();
         UI.toast(error);
         load();
+        if (job.failed) job.failed();
         return;
       }
       S.server = JSON.stringify(state);
@@ -419,7 +420,7 @@
       : el('div', { 'class': 'roles' }, ['Cook: ', el('b', { text: st.cook }), '. Clean: ', el('b', { text: st.clean }), '. Flips ' + st.flips + '.']);
     if (mine) links.push(el('a', { href: '/', text: 'Everyone' }));
     else if (!WALL && last && column(last)) links.push(el('a', { href: '/me/' + last, text: column(last).name + '’s list' }));
-    if (!mine || mine.kind === 'adult') links.push(el('a', { href: '/week', text: 'Week' }), el('a', { href: '/month', text: 'Month' }), el('a', { href: '/settings', text: 'Settings' }));
+    if (!mine || mine.kind === 'adult') links.push(el('a', { href: '/week', text: 'Week' }), el('a', { href: '/month', text: 'Month' }), button('link', 'Arrange', openArrange), el('a', { href: '/settings', text: 'Settings' }));
     if (ALERTS.subscription) links.push(button('link', 'Alerts on', alertsSheet));
     if (mine && mine.kind === 'kid') return el('header', { 'class': 'strip' }, [el('h1', { text: st.label }), el('nav', { 'class': 'links' }, links)]);
     return el('header', { 'class': 'strip' }, [el('h1', { text: st.label }), roles, jar(), el('nav', { 'class': 'links' }, links)]);
@@ -524,6 +525,174 @@
         })
       ]));
     });
+  }
+
+  // ---------- Arranging the jobs ----------
+
+  // One list per grown-up and one for the boys, with every job of the week in it. A job is dragged
+  // by its grip or stepped with the arrows, and each move is saved as it is made. The boys' list
+  // has a heading for each part of the day; a job dropped under another heading moves there.
+  function openArrange() {
+    grownUp('Arrange the jobs', 'Changing the order is for grown-ups.', function () {
+      UI.request('GET', '/api/order', null, function (error, data) {
+        if (error) { UI.toast(error); return; }
+        arrangeSheet(data.lists);
+      });
+    });
+  }
+  function arrangeSheet(lists) {
+    UI.sheet('Arrange the jobs', function (panel) {
+      var shown = lists.filter(function (l) { return l.id === ME; })[0] || lists[0];
+      var tabs = el('div', { 'class': 'tabs' });
+      var list = el('ol', { 'class': 'sortable' });
+      var drag = null;
+
+      function isJob(node) { return Boolean(node) && node.hasAttribute('data-id'); }
+      function heading(part) {
+        var name = PARTS.filter(function (p) { return p[0] === part; })[0];
+        return el('li', { 'class': 'heading', 'data-part': part, text: name[1] + ' ' + name[2] });
+      }
+      function line(job) {
+        var grip = el('span', { 'class': 'grip', 'aria-hidden': 'true' }, [el('i')]);
+        var node = el('li', { 'class': 'entry', 'data-id': job.id }, [
+          grip,
+          job.pic ? el('span', { 'class': 'pic', 'aria-hidden': 'true', text: job.pic }) : null,
+          el('span', { 'class': 'name' }, [el('b', { text: job.short }), el('span', { 'class': 'muted', text: job.when })]),
+          el('button', { type: 'button', 'class': 'step', 'aria-label': 'Move ' + job.short + ' up', text: '▲', on: { click: function () { step(node, true); } } }),
+          el('button', { type: 'button', 'class': 'step', 'aria-label': 'Move ' + job.short + ' down', text: '▼', on: { click: function () { step(node, false); } } })
+        ]);
+        grip.addEventListener('pointerdown', function (event) { lift(node, event); });
+        return node;
+      }
+      function draw() {
+        tabs.innerHTML = '';
+        lists.forEach(function (l) {
+          tabs.appendChild(el('button', { type: 'button', 'aria-pressed': l === shown ? 'true' : 'false', text: l.name, on: { click: function () { shown = l; draw(); panel.scrollTop = 0; } } }));
+        });
+        list.innerHTML = '';
+        if (shown.parts) {
+          shown.parts.forEach(function (part) {
+            list.appendChild(heading(part));
+            shown.jobs.filter(function (j) { return j.part === part; }).forEach(function (j) { list.appendChild(line(j)); });
+          });
+        } else shown.jobs.forEach(function (j) { list.appendChild(line(j)); });
+      }
+      function reload() {
+        UI.request('GET', '/api/order', null, function (error, data) {
+          if (error) return;
+          lists = data.lists;
+          shown = lists.filter(function (l) { return l.id === shown.id; })[0] || lists[0];
+          draw();
+        });
+      }
+
+      // Whatever is beside the job moves around it, never the job itself: taking it out of the page
+      // for a moment would make the browser drop the finger that is holding it.
+      function up(node) {
+        var above = node.previousElementSibling;
+        if (!above || (!isJob(above) && !above.previousElementSibling)) return false;
+        list.insertBefore(above, node.nextSibling);
+        return true;
+      }
+      function down(node) {
+        var below = node.nextElementSibling;
+        if (!below) return false;
+        list.insertBefore(below, node);
+        return true;
+      }
+      function spot(node) {
+        var above = node.previousElementSibling;
+        var below = node.nextElementSibling;
+        var head = above;
+        while (isJob(head)) head = head.previousElementSibling;
+        return {
+          id: node.getAttribute('data-id'),
+          after: isJob(above) ? above.getAttribute('data-id') : null,
+          before: isJob(below) ? below.getAttribute('data-id') : null,
+          part: head ? head.getAttribute('data-part') : null
+        };
+      }
+      // Keeps the lists behind the tabs in step with what is on the screen, then saves the move.
+      function settle(node, was) {
+        var now = spot(node);
+        var jobs = {};
+        var part = null;
+        if (now.after === was.after && now.before === was.before && now.part === was.part) return;
+        shown.jobs.forEach(function (j) { jobs[j.id] = j; });
+        shown.jobs = [];
+        Array.prototype.forEach.call(list.children, function (item) {
+          var job = jobs[item.getAttribute('data-id')];
+          if (!job) { part = item.getAttribute('data-part'); return; }
+          if (part !== null) job.part = part;
+          shown.jobs.push(job);
+        });
+        write('POST', '/api/order', now, null, reload);
+      }
+      function step(node, upward) {
+        var was = spot(node);
+        var top = node.offsetTop;
+        if (!(upward ? up(node) : down(node))) return;
+        // The arrow stays under the finger, so it can be tapped again.
+        panel.scrollTop += node.offsetTop - top;
+        settle(node, was);
+      }
+
+      function lift(node, event) {
+        if (drag || event.button) return;
+        event.preventDefault();
+        drag = { node: node, id: event.pointerId, was: spot(node), y: event.clientY, grab: event.clientY - node.getBoundingClientRect().top };
+        node.classList.add('held');
+        drag.timer = setInterval(scroll, 16);
+        document.addEventListener('pointermove', follow);
+        document.addEventListener('pointerup', drop);
+        document.addEventListener('pointercancel', drop);
+      }
+      function place() {
+        var node = drag.node;
+        var top = drag.y - drag.grab - list.getBoundingClientRect().top;
+        var next = node.nextElementSibling;
+        var last = node.previousElementSibling;
+        while (last && top < last.offsetTop + last.offsetHeight / 2 && up(node)) last = node.previousElementSibling;
+        while (next && top + node.offsetHeight > next.offsetTop + next.offsetHeight / 2 && down(node)) next = node.nextElementSibling;
+        node.style.transform = 'translateY(' + (top - node.offsetTop) + 'px)';
+      }
+      function follow(event) {
+        if (event.pointerId !== drag.id) return;
+        drag.y = event.clientY;
+        place();
+      }
+      // Holding a job near the top or bottom edge scrolls the list under it.
+      function scroll() {
+        var edge = panel.getBoundingClientRect();
+        var room = 70;
+        var by = drag.y < edge.top + room ? -9 : (drag.y > edge.bottom - room ? 9 : 0);
+        var from = panel.scrollTop;
+        if (!by) return;
+        panel.scrollTop += by;
+        if (panel.scrollTop !== from) place();
+      }
+      function letGo() {
+        clearInterval(drag.timer);
+        document.removeEventListener('pointermove', follow);
+        document.removeEventListener('pointerup', drop);
+        document.removeEventListener('pointercancel', drop);
+        drag.node.classList.remove('held');
+        drag.node.style.transform = '';
+        drag = null;
+      }
+      function drop(event) {
+        var held = drag;
+        if (event.pointerId !== drag.id) return;
+        letGo();
+        settle(held.node, held.was);
+      }
+
+      panel.appendChild(el('p', { 'class': 'muted', text: 'Drag a job by its grip, or tap the arrows. Every move is saved and shows on all the screens.' }));
+      panel.appendChild(tabs);
+      panel.appendChild(list);
+      draw();
+      return function () { if (drag) letGo(); };
+    }, 'arrange');
   }
 
   // ---------- Trades ----------

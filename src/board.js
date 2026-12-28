@@ -2,9 +2,7 @@
 // off and traded. Pure: the caller reads the database and passes the rows in.
 
 import { addDays, dayCode, longDate, shortDate, weekDates } from './dates.js';
-import { TOGETHER, blocksFor, credits, floatingFor, isBlock, roster, tasksFor } from './schedule.js';
-
-const ROUTINES = ['Morning', '', 'Before dinner', 'After dinner', 'Before bed'];
+import { ROUTINES, TOGETHER, blocksFor, credits, floatingFor, isBlock, repeatOf, roster, tasksFor } from './schedule.js';
 
 export function taskKey(period, id, slot) {
   return period + '|' + id + '|' + slot;
@@ -31,15 +29,6 @@ export function balanceOf(config, totals) {
   const net = owed(totals, adults[0], adults[1]);
   if (net === 0) return null;
   return net > 0 ? { debtor: adults[0], creditor: adults[1], credits: net } : { debtor: adults[1], creditor: adults[0], credits: -net };
-}
-
-// The word shown beside a job that is not an everyday one, so one list can hold both kinds.
-function repeatOf(chore) {
-  const weeks = /^every_(\d+)_weeks$/.exec(chore.cadence);
-  if (chore.cadence === 'weekly') return 'Weekly';
-  if (chore.cadence === 'every_days') return 'Every ' + chore.every + ' days';
-  if (chore.cadence === 'yearly') return 'Yearly';
-  return weeks ? 'Every ' + weeks[1] + ' weeks' : '';
 }
 
 // data: { checks, lastDone, trades, ledgerTotals, ledgerEntries, stars, resetVotes }
@@ -109,9 +98,9 @@ export function buildToday(config, date, data) {
     } else {
       column.role = config.roles[who.cook === person.id ? 'cook' : 'clean'].label;
       // One list. Everyday jobs are new each day. A weekly job joins on its day and then stays
-      // for the rest of the week, done or not, so a check mark on it lasts until Monday.
-      column.rows = held(todays, person.id).filter((r) => r.section === 'daily').sort(byFile)
-        .concat(held(earlier, person.id), held(todays, person.id).filter((r) => r.section === 'block'));
+      // for the rest of the week, done or not, so a check mark on it lasts until Monday. All of
+      // them sit in the order the grown-ups arranged.
+      column.rows = held(todays, person.id).concat(held(earlier, person.id)).sort(byFile);
       column.ahead = held(ahead, person.id).filter((r) => r.state === 'open');
     }
     return column;

@@ -5,6 +5,9 @@ import { addDays, dayBefore, dayCode, daysBetween, mod, mondayOf } from './dates
 
 export const TOGETHER = 'kids';
 
+// The parts of a boy's day, in order. '' is any time.
+export const ROUTINES = ['Morning', '', 'Before dinner', 'After dinner', 'Before bed'];
+
 // Who holds each rotating role in the week that contains `date`.
 export function roster(date, settings) {
   const adults = settings.adult_order;
@@ -124,6 +127,15 @@ export function tasksFor(date, settings, chores) {
 
 export function isBlock(chore) {
   return chore.cadence !== 'daily' && chore.cadence !== 'every_days' && chore.cadence !== 'event';
+}
+
+// The word shown beside a job that is not an everyday one, so one list can hold both kinds.
+export function repeatOf(chore) {
+  const weeks = /^every_(\d+)_weeks$/.exec(chore.cadence);
+  if (chore.cadence === 'weekly') return 'Weekly';
+  if (chore.cadence === 'every_days') return 'Every ' + chore.every + ' days';
+  if (chore.cadence === 'yearly') return 'Yearly';
+  return weeks ? 'Every ' + weeks[1] + ' weeks' : '';
 }
 
 // Blocks (weekly, four-week and seasonal jobs) that fell on `dates`. They stay open all week.

@@ -8,6 +8,7 @@ import { balanceOf, buildToday } from './board.js';
 import { configProblem } from './config.js';
 import { addDays, houseToday, isDate, mondayOf } from './dates.js';
 import { calendar } from './ics.js';
+import { afterSettings, arrange, arrangeLists, moveJob } from './order.js';
 import { dayPage, esc, monthPage, notice, printPage, probeResultsPage, shell, weekPage } from './pages.js';
 import { allowedEndpoint } from './push.js';
 import { roster } from './schedule.js';
@@ -102,6 +103,15 @@ async function emptyJar(house, request) {
   return json(await todayState(house));
 }
 
+// One job dropped in a new place on the Arrange screen.
+async function saveMove(house, request) {
+  const order = moveJob(house.config, house.order, await body(request));
+  if (!order) return refuse('That job has changed since. Open Arrange again.');
+  await store.setValue(house.db, 'job_order', order);
+  house.config = arrange(house.config, order);
+  return json(await todayState(house));
+}
+
 // ---------- Trades and the ledger ----------
 
 async function askTrade(house, request) {
@@ -165,11 +175,13 @@ async function saveConfig(house, request) {
   const problem = configProblem(config);
   if (problem) return refuse(problem, 400);
   await store.saveConfig(house.db, config, new Date().toISOString());
+  await store.setValue(house.db, 'job_order', afterSettings(config, house.order));
   return json({ ok: true });
 }
 
-// Puts Settings back to the chore file that shipped with the board. Check marks, stars and
-// trades are kept; the board then follows the file again until Settings is next saved.
+// Puts Settings back to the chore file that shipped with the board. Check marks, stars, trades
+// and the arranged order are kept; the board then follows the file again until Settings is next
+// saved.
 async function resetConfig(house) {
   await store.followFile(house.db, seed, new Date().toISOString());
   return json({ ok: true });
@@ -205,6 +217,8 @@ async function api(house, request, path) {
   switch (request.method + ' ' + path) {
     case 'GET /api/today': return json(await todayState(house));
     case 'POST /api/checks': return saveChecks(house, request);
+    case 'GET /api/order': return json({ lists: arrangeLists(house.config, house.today) });
+    case 'POST /api/order': return saveMove(house, request);
     case 'POST /api/jar': return emptyJar(house, request);
     case 'POST /api/trades': return askTrade(house, request);
     case 'POST /api/trades/answer': return answerTrade(house, request);
@@ -307,8 +321,9 @@ async function handle(request, env, ctx) {
   if (!keyed && !sameKey(jar[KEY_COOKIE], key)) return locked();
 
   await store.ready(env.DB);
-  const config = await store.loadConfig(env.DB, seed);
-  const house = { db: env.DB, config, today: houseToday(config.settings.timezone), origin: url.origin, ctx };
+  const order = await store.getValue(env.DB, 'job_order', { ids: [], parts: {} });
+  const config = arrange(await store.loadConfig(env.DB, seed), order);
+  const house = { db: env.DB, config, order, today: houseToday(config.settings.timezone), origin: url.origin, ctx };
 
   if (keyed) return parts[0] === 'cal' ? feed(house, parts[2]) : manifest(house, key, parts[2]);
   if (parts[0] === 'api') return api(house, request, url.pathname);
