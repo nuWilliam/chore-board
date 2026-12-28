@@ -270,8 +270,8 @@
     };
   }
 
-  // The stack is built bottom-up: the first routine of the day sits lowest, nearest small hands,
-  // and each tile drops down as the one below it earns its star.
+  // The stack reads down in the order of the day, morning first. On the fridge it rests on the
+  // bottom of the column, so what is left stays as near small hands as it can.
   function kidColumn(c) {
     var p = parts(c.tiles);
     var stack = p.open.map(function (t) { return tile(t, false, c); });

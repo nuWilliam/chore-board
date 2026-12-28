@@ -18,6 +18,17 @@ test('every person has a column and the boys have tiles with pictures', () => {
   });
 });
 
+test('the boys’ tiles come in the order of the day', () => {
+  const day = ['Morning', '', 'Before dinner', 'After dinner', 'Before bed'];
+  ['2027-01-02', '2027-01-03', '2027-01-05'].forEach((date) => {
+    const state = buildToday(config, date, nothing());
+    state.columns.filter((c) => c.kind === 'kid').map((c) => c.tiles).concat([state.together]).forEach((tiles) => {
+      const at = tiles.map((tile) => day.indexOf(tile.kid.routine));
+      assert.deepEqual(at, at.slice().sort((a, b) => a - b), date);
+    });
+  });
+});
+
 test('House Hour does not call an unused week a week of skipped jobs', () => {
   assert.deepEqual(buildToday(config, SUNDAY, nothing()).houseHour.skipped, []);
 });

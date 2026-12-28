@@ -89,7 +89,8 @@ button.jar.full { background: var(--star); color: #1d2128; }
 .stars .label { margin-right: .6rem; font-weight: 700; color: var(--muted); }
 .stack, .together { display: flex; flex-direction: column; }
 .stack { flex: 1; min-height: 0; }
-.wall .stack { flex-direction: column-reverse; }
+.wall .stack { justify-content: flex-end; }
+.wall .stack .ok { order: -1; }
 .wall .together { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0 .5rem; }
 .wall .together .ok { grid-column: 1 / -1; }
 .tile { display: flex; align-items: center; flex: none; width: 100%; min-height: 6rem; margin-top: .5rem; padding: .3rem .5rem; text-align: left; background: var(--surface); border: .2rem solid var(--c); border-radius: .9rem; }
