@@ -301,6 +301,7 @@
       input.focus();
       input.select();
     })])];
+    nodes.push(el('p', { 'class': 'hint', text: 'To change the order jobs show in, use Arrange at the top of the board.' }));
     // A new job opens right under the button. It joins its group once saved.
     if (justAdded) nodes.push(jobRow(justAdded, true));
     GROUPS.forEach(function (group) {
@@ -329,7 +330,7 @@
         : 'Settings have been saved here, so updates to the built-in chore list wait until you reset to it.' }),
       el('div', { 'class': 'actions' }, [button('quiet', 'Reset Settings to the built-in list', function () {
         UI.sheet('Reset Settings?', function (panel, close) {
-          panel.appendChild(el('p', { text: 'People, colours, turns, rules and every job go back to the built-in list from the latest update. Check marks, stars and trades stay as they are.' }));
+          panel.appendChild(el('p', { text: 'People, colours, turns, rules and every job go back to the built-in list from the latest update. Check marks, stars, trades and the order you arranged stay as they are.' }));
           panel.appendChild(el('div', { 'class': 'actions' }, [
             button('primary', 'Reset', function () {
               close();

@@ -82,7 +82,12 @@ trade rules and every job.
 `chores.json` is the built-in list. Until someone saves Settings, the board follows that file, so
 a change to it shows up after the next deploy. Once Settings has been saved, Settings is the source
 of truth and the file waits. "Reset Settings to the built-in list" at the bottom of Settings goes
-back to the file; check marks, stars and trades are kept.
+back to the file; check marks, stars, trades and the arranged order are kept.
+
+**Arrange**, at the top of the board, sets the order jobs show in: drag a job by its grip or tap the
+arrows. The boys' list is split by part of the day, and dropping a job under another heading moves
+it there. The order belongs to the job, so it follows the job when cook and clean swap, and it is
+kept apart from Settings.
 
 Home Screen icons are drawn from the colours in `chores.json`. After changing those,
 run `node tools/icons.cjs` (it needs Playwright) and deploy again.
@@ -101,6 +106,7 @@ npm test
 | --- | --- |
 | `src/schedule.js` | Who has which job on which day. Pure, and covered by the tests. |
 | `src/board.js` | Turns the schedule and the saved check marks into what the Today screen shows. |
+| `src/order.js` | The arranged order, and the lists the Arrange screen shows. |
 | `src/trades.js`, `src/ics.js`, `src/push.js` | Trades and the ledger, the calendar feed, phone alerts. |
 | `src/index.js`, `src/store.js`, `src/pages.js` | Routes, the database, the server-drawn pages. |
 | `public/` | The Today screen, Settings, the screen check, the stylesheet and the icons. |
